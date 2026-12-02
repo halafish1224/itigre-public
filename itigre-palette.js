@@ -13,6 +13,19 @@
     const index = Math.floor(Date.parse(stamp + 'T00:00:00Z') / 86400000);
     const theme = themes[((index % themes.length) + themes.length) % themes.length];
     root.classList.add('itigre-skin');
+    if (stamp.slice(5, 7) === '12') {
+      if (!document.getElementById('itigre-december-css')) {
+        const sheet = document.createElement('link');
+        sheet.id = 'itigre-december-css';
+        sheet.rel = 'stylesheet';
+        sheet.href = '/styles/december-cloth.css';
+        sheet.addEventListener('load', readableContrast, { once: true });
+        document.head.append(sheet);
+      }
+      root.dataset.season = 'christmas';
+    } else {
+      delete root.dataset.season;
+    }
     root.dataset.cloth = theme;
     root.dataset.pattern = theme;
     root.dataset.visualDay = stamp;

@@ -1,0 +1,32 @@
+/* December cloth. Colours follow the existing seven-day Taipei rotation. */
+@media screen {
+  html.itigre-skin[data-season="christmas"][data-cloth] {
+    --vs-cloth: #315048;
+    --vs-deep: #244039;
+    --vs-ink: #322f2b;
+    --vs-muted: #655b52;
+    --vs-paper: #fffaf1;
+    --vs-wash: #f1e9da;
+    --vs-line: #d7cbb8;
+    --vs-marker: rgb(205 167 100 / 28%);
+    --winter-print: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%2242%22%20viewBox%3D%220%200%20180%2042%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20stroke%3D%22%23d9ddbc%22%20stroke-width%3D%221.25%22%3E%3Cpath%20d%3D%22M8%2033Q26%2025%2043%209M14%2030l2-11m3%209%201-14m5%2010%201-12m4%209%203-12m2%209%205-10M16%2029l12%201m-7-4%2013-1m-7-3%2012-2m-7-2%2013-3%22%2F%3E%3Cpath%20d%3D%22M88%2026q-7-12-19-12%205%203%203%206%206-1%207%204%205-2%209%202Zm2-2q3-11%2014-17-1%205%202%206-6%203-5%206-7%200-11%205Z%22%20fill%3D%22%2396aa8c%22%20fill-opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23e6c590%22%3E%3Cpath%20d%3D%22m55%2014%201.8%204.8%204.7%201.2-4.7%201.8L55%2027l-1.6-5.2-4.3-1.8%204.3-1.2Z%22%2F%3E%3Cg%20transform%3D%22translate(137%2022)%22%3E%3Cpath%20d%3D%22M0-11v22m-9.5-16.5%2019%2011m-19%200%2019-11M-3-8l3%203%203-3m0%2016L0%205l-3%203m-5-8%204%201-1%204m13-5-4-1%201-4m-13%204%204-1-1-4m13%206-4%201%201%204%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23df9b85%22%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2226%22%20r%3D%223.2%22%2F%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2225%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%2231%22%20r%3D%222.8%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23e6c590%22%3E%3Ccircle%20cx%3D%22119%22%20cy%3D%2213%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22165%22%20cy%3D%2228%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    --pattern: repeating-linear-gradient(90deg, transparent 0 5px, #fff5dd09 5px 6px), repeating-linear-gradient(0deg, transparent 0 4px, #120a070d 4px 5px);
+    --pattern-size: auto;
+  }
+  html.itigre-skin[data-season="christmas"][data-cloth="seigaiha"] { --vs-cloth: #354954; --vs-deep: #293b44; }
+  html.itigre-skin[data-season="christmas"][data-cloth="ichimatsu"] { --vs-cloth: #4c5946; --vs-deep: #34422f; }
+  html.itigre-skin[data-season="christmas"][data-cloth="yagasuri"] { --vs-cloth: #66444d; --vs-deep: #4c3038; }
+  html.itigre-skin[data-season="christmas"][data-cloth="asanoha"] { --vs-cloth: #784446; --vs-deep: #593135; }
+  html.itigre-skin[data-season="christmas"][data-cloth="tatewaku"] { --vs-cloth: #46615a; --vs-deep: #31473e; }
+  html.itigre-skin[data-season="christmas"][data-cloth="shima"] { --vs-cloth: #685243; --vs-deep: #4e3c30; }
+  /* A woven selvedge sits above the content, including on narrow screens. */
+  html[data-season="christmas"] body.it-visual-system::before {
+    content: "";
+    display: block;
+    height: clamp(30px, 4vw, 42px);
+    margin: 0 auto .45rem;
+    background: var(--winter-print) repeat-x center / auto 100%;
+    border-block: 1px dashed #dfc69980;
+    pointer-events: none;
+  }
+}
