@@ -18,7 +18,7 @@ class MemoryD1 {
     const bind = (...params) => ({
       first: () => statement.get(...params),
       run: () => statement.run(...params),
-      all: () => statement.all(...params),
+      all: () => ({ results: statement.all(...params) }),
       reads: statement.columns().length > 0,
     });
     return { first: () => bind().first(), bind };
@@ -28,7 +28,7 @@ class MemoryD1 {
     this.sqlite.exec('BEGIN');
     try {
       const results = statements.map(statement => {
-        if (statement.reads) return { results: statement.all() };
+        if (statement.reads) return statement.all();
         statement.run();
         return { results: [] };
       });
@@ -118,4 +118,64 @@ test('injector defaults to legacy but supports explicit opt-in', () => {
   assert.match(upgraded, /data-reading-counter-mode="d1"/);
   assert.match(upgraded, /data-reading-counter-endpoint="https:\/\/counter.example\/v1\/count"/);
   assert.equal(addReadingCounter(upgraded, '', ''), upgraded);
+});
+
+const topURL = 'https://counter.example/v1/top';
+
+test('top returns sorted public aggregates, using the default limit and one-hour cache header', async () => {
+  const db = new MemoryD1();
+  const insert = db.sqlite.prepare('INSERT INTO page_counts (page_key, view_count) VALUES (?, ?)');
+  for (let count = 0; count < 110; count++) insert.run(count.toString(16).padStart(32, '0'), count);
+  // Historical/manual data outside the permitted public hash shape is never returned.
+  insert.run('not-a-public-page-hash', 200);
+  db.sqlite.prepare('INSERT INTO page_sessions (page_key, session_id, seen_at) VALUES (?, ?, ?)')
+    .run('0'.repeat(32), sessionA, 1);
+
+  const response = await worker.fetch(new Request(topURL, { headers: { Origin: 'https://itigre.com' } }), { DB: db });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'application/json; charset=utf-8');
+  assert.equal(response.headers.get('Cache-Control'), 'public, max-age=3600');
+  assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(response.headers.get('Vary'), 'Origin');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://itigre.com');
+  assert.equal(response.headers.get('Set-Cookie'), null);
+  const data = await response.json();
+  assert.deepEqual(Object.keys(data), ['generated_at', 'items']);
+  assert.equal(new Date(data.generated_at).toISOString(), data.generated_at);
+  assert.equal(data.items.length, 49);
+  assert.deepEqual(data.items.map(item => item.view_count), Array.from({ length: 49 }, (_, i) => 109 - i));
+  assert.deepEqual(Object.keys(data.items[0]), ['page_key', 'view_count', 'updated_at']);
+  assert.equal(JSON.stringify(data).includes(sessionA), false);
+  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM page_counts').get().n, 111);
+});
+
+test('top honors positive limits, default 50, and caps at 100', async () => {
+  const db = new MemoryD1();
+  const insert = db.sqlite.prepare('INSERT INTO page_counts (page_key, view_count) VALUES (?, ?)');
+  for (let count = 0; count < 110; count++) insert.run(count.toString(16).padStart(32, '0'), count);
+  for (const [query, count] of [['', 50], ['?limit=1', 1], ['?limit=100', 100], ['?limit=101', 100], ['?limit=99999999999999999999999', 100]]) {
+    const response = await worker.fetch(new Request(topURL + query), { DB: db });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).items.length, count);
+  }
+});
+
+test('top rejects invalid limits and write methods without querying D1', async () => {
+  const unreachable = { DB: { prepare: () => assert.fail('unexpected query') } };
+  for (const limit of ['', '0', '-1', '1.5', '1e2', '50x', '50;SELECT 1']) {
+    const response = await worker.fetch(new Request(topURL + '?limit=' + encodeURIComponent(limit)), unreachable);
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  }
+  assert.equal((await worker.fetch(new Request(topURL + '?limit=1&limit=2'), unreachable)).status, 400);
+  assert.equal((await worker.fetch(new Request(topURL, { method: 'POST' }), unreachable)).status, 405);
+});
+
+test('top database errors stay uncached and retain the existing CORS allowlist', async () => {
+  const unavailable = { DB: { prepare: () => { throw new Error('do not expose D1 internals'); } } };
+  const response = await worker.fetch(new Request(topURL, { headers: { Origin: 'https://untrusted.invalid' } }), unavailable);
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+  assert.deepEqual(await response.json(), { error: 'unavailable' });
 });
