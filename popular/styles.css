@@ -1,0 +1,26 @@
+.popular-main {
+  box-sizing: border-box;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: #29241e;
+  background: #fffdf7;
+  font: 1rem/1.65 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.popular-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.popular-nav a, .popular-list a { color: #68380f; text-underline-offset: .17em; }
+.popular-nav a, .popular-list a { display: inline-flex; min-height: 44px; align-items: center; }
+.popular-nav a:focus-visible, .popular-list a:focus-visible { outline: 2px solid #68380f; outline-offset: 3px; }
+.popular-header { margin-block: 1rem 2rem; padding-block: .75rem; border-bottom: 3px solid var(--cloth-deep, #8c4d28); }
+.popular-header h1 { margin-block: .25rem; font-size: clamp(2.05rem, 6vw, 3.3rem); line-height: 1.2; }
+.popular-kicker { margin: 0; font-weight: 700; letter-spacing: .1em; }
+.popular-asof, .popular-count { color: #5e503f; font-size: .9rem; }
+.popular-list { padding-inline-start: 2rem; }
+.popular-list li { padding: .35rem .2rem .5rem .5rem; border-bottom: 1px solid #d8cec1; }
+.popular-list li::marker { font-weight: 700; }
+.popular-count { display: block; }
+@media (min-width: 40rem) {
+  .popular-list li { padding-inline-end: .5rem; }
+  .popular-count { display: inline-block; margin-inline-start: 1rem; }
+}
