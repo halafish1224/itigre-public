@@ -1,3 +1,5 @@
+import { collectPopularSnapshot, readPopularFeed } from './popular-snapshot.js';
+
 // Independent, cookie-free per-page visit counter for itigre.com.
 // This intentionally does not collect IP addresses or User-Agent values.
 const ORIGINS = new Set(['https://itigre.com', 'https://www.itigre.com']);
@@ -23,7 +25,7 @@ function reply(body, status = 200, origin = '', cacheControl = 'no-store') {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
     if (url.pathname === '/v1/health' && request.method === 'GET') {
@@ -35,6 +37,27 @@ export default {
         return reply({ ok }, ok ? 200 : 503, origin);
       } catch {
         return reply({ ok: false }, 503, origin);
+      }
+    }
+
+    if (url.pathname === '/v1/popular') {
+      if (request.method !== 'GET') return reply({ error: 'method_not_allowed' }, 405, origin);
+      if (url.search) return reply({ error: 'invalid_query' }, 400, origin);
+      const cache = globalThis.caches?.default;
+      const cacheKey = new Request(url.origin + '/v1/popular');
+      const ttl = 'public, max-age=3600';
+      try {
+        // Cache a common representation; apply Origin-specific CORS only on return.
+        let shared = cache ? await cache.match(cacheKey).catch(() => undefined) : null;
+        if (!shared) {
+          const json = await readPopularFeed(env.POPULAR_SNAPSHOTS);
+          if (!json) return reply({ error: 'not_ready' }, 503, origin);
+          shared = new Response(json, { headers: { 'Cache-Control': ttl, 'Content-Type': 'application/json; charset=utf-8' } });
+          if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, shared.clone()).catch(() => {}));
+        }
+        return new Response(shared.body, { headers: reply({}, 200, origin, ttl).headers });
+      } catch {
+        return reply({ error: 'unavailable' }, 503, origin);
       }
     }
 
@@ -132,9 +155,16 @@ export default {
   },
 
   async scheduled(_event, env) {
-    // Remove old anonymous session tokens; lifetime counts stay in page_counts.
-    await env.DB.prepare(
-      'DELETE FROM page_sessions WHERE seen_at < ?'
-    ).bind(Math.floor(Date.now() / 1000) - RETENTION_SECONDS).run();
+    // Keep old-session cleanup independent from snapshot publication failure.
+    const snapshot = env.POPULAR_NATIVE_COLLECTION === 'enabled' ? collectPopularSnapshot(env).catch(() => {
+      console.warn('popular_snapshot_not_published');
+    }) : Promise.resolve();
+    try {
+      await env.DB.prepare(
+        'DELETE FROM page_sessions WHERE seen_at < ?'
+      ).bind(Math.floor(Date.now() / 1000) - RETENTION_SECONDS).run();
+    } finally {
+      await snapshot;
+    }
   },
 };
