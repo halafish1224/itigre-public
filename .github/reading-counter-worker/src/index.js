@@ -3,12 +3,14 @@
 const ORIGINS = new Set(['https://itigre.com', 'https://www.itigre.com']);
 const KEY = /^[0-9a-f]{32}$/;
 const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const DEFAULT_TOP_LIMIT = 50;
+const MAX_TOP_LIMIT = 100;
 const RETENTION_SECONDS = 7 * 86400;
 
-function reply(body, status = 200, origin = '') {
+function reply(body, status = 200, origin = '', cacheControl = 'no-store') {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
+    'Cache-Control': cacheControl,
     'X-Content-Type-Options': 'nosniff',
     'Vary': 'Origin',
   };
@@ -33,6 +35,29 @@ export default {
         return reply({ ok }, ok ? 200 : 503, origin);
       } catch {
         return reply({ ok: false }, 503, origin);
+      }
+    }
+
+    if (url.pathname === '/v1/top') {
+      if (request.method !== 'GET') return reply({ error: 'method_not_allowed' }, 405, origin);
+
+      const requested = url.searchParams.getAll('limit');
+      const raw = requested[0];
+      if (requested.length > 1 || (raw !== undefined && (!/^\d+$/.test(raw) || Number(raw) === 0))) {
+        return reply({ error: 'invalid_limit' }, 400, origin);
+      }
+      const limit = raw === undefined ? DEFAULT_TOP_LIMIT : Math.min(Number(raw), MAX_TOP_LIMIT);
+
+      try {
+        const { results } = await env.DB.prepare(
+          'SELECT page_key, view_count, updated_at FROM page_counts ORDER BY view_count DESC LIMIT ?'
+        ).bind(limit).all();
+        const items = results
+          .filter(row => typeof row.page_key === 'string' && KEY.test(row.page_key))
+          .map(({ page_key, view_count, updated_at }) => ({ page_key, view_count, updated_at }));
+        return reply({ generated_at: new Date().toISOString(), items }, 200, origin, 'public, max-age=3600');
+      } catch {
+        return reply({ error: 'unavailable' }, 503, origin);
       }
     }
 
