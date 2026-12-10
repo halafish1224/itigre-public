@@ -70,18 +70,18 @@ body main .itigre-photo-gallery--lead > figure:first-of-type {
   }
 }
 
-/* A fallback and its loaded photo occupy the same 4:3 window, including older
+/* A fallback and its loaded photo occupy the same 16:9 window, including older
    homepage builds with a different Astro scope. Never stack them vertically. */
 body .latest span.entry-thumb {
   display: block; position: relative; isolation: isolate;
-  aspect-ratio: 4 / 3; overflow: hidden; width: 100%; height: auto;
+  aspect-ratio: 16 / 9; overflow: hidden; width: 100%; height: auto;
 }
 body .latest span.entry-thumb > svg,
 body .latest span.entry-thumb > img.entry-photo {
   position: absolute; inset: 0; display: block;
   width: 100%; height: 100%; block-size: 100%; margin: 0;
 }
-body .latest span.entry-thumb > img.entry-photo { object-fit: cover; z-index: 1; }
+body .latest span.entry-thumb > img.entry-photo { object-fit: cover; object-position: center; z-index: 1; }
 body .latest span.entry-thumb > img.entry-photo[hidden] { display: none; }
 body .latest span.entry-thumb[data-preview-ready] > svg { visibility: hidden; }
 
