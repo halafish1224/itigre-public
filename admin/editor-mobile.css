@@ -40,6 +40,88 @@ body {
 @media (pointer: coarse) {
   section[data-key-path] :is(input, textarea, select, [contenteditable="true"]) {
     font-size: max(16px, 1rem);
+    touch-action: manipulation;
+  }
+}
+
+/* Mobile Raw HTML / Markdown anti-offset stabilization.
+   Root cause diagnosed on @sveltia/cms@0.265.1:
+   Sveltia renders Raw mode as a dual-layer CSS Grid overlay (<textarea> + <div class="clone">).
+   Previously @media (pointer: coarse) bumped <textarea> to 16px while leaving .clone at 15px
+   (--sui-textbox-font-size: 15px) with proportional font and word-spacing: 1px, causing touch
+   cursor/selection offset on mobile. We unify metrics on BOTH layers and on mobile render the
+   native <textarea> text directly while keeping .clone purely for grid auto-resize sizing. */
+body section[data-key-path] .sui.text-area {
+  --sui-textbox-font-size: 16px;
+  --sui-textbox-multiline-line-height: 1.65;
+  --sui-word-spacing-normal: 0px;
+}
+
+body section[data-key-path] .sui.text-area :is(textarea, .clone) {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Noto Sans Mono CJK TC", "PingFang TC", "Noto Sans TC", monospace !important;
+  font-size: 16px !important;
+  line-height: 1.65 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+  font-kerning: none !important;
+  font-variant-ligatures: none !important;
+  tab-size: 2;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  touch-action: manipulation;
+  box-sizing: border-box;
+}
+
+body section[data-key-path] [data-lexical-editor="true"] {
+  font-size: max(16px, 1rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  /* Disable visual dual-layer syntax overlay on touch/mobile so native <textarea>
+     renders its own opaque text directly (0px visual-vs-caret drift), while keeping
+     .clone in grid layout solely for auto-resize height calculation. */
+  body section[data-key-path] .sui.text-area.highlighted .clone {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  body section[data-key-path] .sui.text-area.highlighted textarea {
+    color: var(--sui-textbox-foreground-color, #1e1e1e) !important;
+    -webkit-text-fill-color: var(--sui-textbox-foreground-color, #1e1e1e);
+    background-color: var(--sui-textbox-background-color, #ffffff) !important;
+    caret-color: var(--sui-primary-accent-color-text, #1a56db) !important;
+  }
+
+  /* Prevent Sveltia's 100dvw negative-margin mobile editor rule from overflowing
+     horizontally or clipping the .hint text below the body field. */
+  body section[data-key-path] .sui.text-editor {
+    width: auto !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    margin-bottom: 0.35rem !important;
+    border: 1px solid var(--sui-textbox-border-color, #ccc) !important;
+    border-radius: 6px !important;
+    overflow: hidden;
+  }
+
+  body section[data-key-path] .sui.text-editor [role="toolbar"] {
+    flex-wrap: wrap !important;
+    gap: 2px;
+    height: auto !important;
+    min-height: 40px;
+    padding: 4px 6px !important;
+    overflow-x: visible !important;
+  }
+
+  body section[data-key-path] .sui.text-editor [role="toolbar"] button {
+    min-height: 36px;
+    min-width: 36px;
+    touch-action: manipulation;
   }
 }
 

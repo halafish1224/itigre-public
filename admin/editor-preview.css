@@ -34,12 +34,46 @@ body :is(img, video) {
   border-image: url("/styles/media-frame-a.svg") 16 / 10px / 8px stretch;
 }
 body figure { max-width: 100%; margin: 1.7rem auto; }
+body figure.itigre-caption-card { text-align: center; }
+body figure.itigre-caption-card figcaption { margin-top: .55rem; text-align: left; }
+body figure.itigre-caption-card .itigre-caption-credit { display: block; margin-top: .2rem; color: #7a6f66; font-size: .78rem; }
 body figcaption { color: #625952; font-size: .85rem; line-height: 1.7; }
 body blockquote {
   margin: 1.5rem 0;
   padding: .65rem 1.2rem;
   border-left: 4px solid #9b491f;
   background: #f4f1ea;
+}
+body blockquote.it-editorial-note {
+  margin: 1.75rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid #d5e1d7;
+  border-left: 4px solid #426b58;
+  border-radius: 0 10px 10px 0;
+  background: #f1f6f1;
+  color: #263b34;
+}
+body blockquote.it-editorial-note::before {
+  display: block;
+  margin: 0 0 .45rem;
+  color: #426b58;
+  content: "閱讀補充 · CONTEXT";
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+body blockquote.it-editorial-note--update {
+  border-color: #eadfc9;
+  border-left-color: #b58a43;
+  background: #fbf5e8;
+}
+body blockquote.it-editorial-note--update::before {
+  color: #8b682d;
+  content: "資訊更新 · UPDATE";
+}
+body blockquote.it-editorial-note small {
+  color: #5d6d64;
+  font-size: .82rem;
 }
 body :is(pre, code) { overflow-wrap: normal; }
 body pre { max-width: 100%; overflow-x: auto; padding: 1rem; background: #282625; color: #fffdf8; border-radius: 4px; }
