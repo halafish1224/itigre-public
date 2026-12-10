@@ -6,8 +6,363 @@
   <meta name="theme-color" content="#f4f1ea">
   
   <title>itigre.com 文章管理</title>
-  <link rel="stylesheet" href="/admin/editor-mobile.css?v=20261207-publish">
+  <link rel="stylesheet" href="/admin/editor-mobile.css?v=20261210-mobile-ux">
   <link href="/admin/config.yml" type="application/yaml" rel="cms-config-url">
+  <style data-itigre-plugin="cms-mobile-ui">
+    /* Non-intrusive mobile helper buttons & modals (removable with their scripts) */
+    .itg-raw-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 36px;
+      margin-left: auto;
+      margin-right: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border: 1px solid #9b491f;
+      border-radius: 6px;
+      background: #fff9f1;
+      color: #803712;
+      font: 600 13px/1.2 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .itg-raw-trigger:hover { background: #f8ebdb; }
+
+    .itg-webp-fab {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid #2d5a43;
+      border-radius: 8px;
+      background: #234735;
+      color: #fffdf8;
+      box-shadow: 0 3px 12px rgba(24, 42, 33, 0.24);
+      font: 600 14px/1.2 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .itg-webp-fab:hover { background: #1c3a2b; }
+
+    .itg-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 0 0;
+      background: rgba(20, 24, 22, 0.56);
+      box-sizing: border-box;
+    }
+    .itg-modal-backdrop[hidden] { display: none; }
+
+    .itg-modal-sheet {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92dvh;
+      border-radius: 16px 16px 0 0;
+      background: #fffdf8;
+      color: #262421;
+      box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.28);
+      font: 400 15px/1.55 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    @media (min-width: 720px) {
+      .itg-modal-backdrop { align-items: center; padding: 1rem; }
+      .itg-modal-sheet { border-radius: 14px; max-height: 88dvh; }
+    }
+
+    .itg-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid #e2d7c7;
+      background: #f6f0e4;
+      flex-shrink: 0;
+    }
+    .itg-modal-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2b241d;
+    }
+    .itg-modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid #cbbca8;
+      border-radius: 8px;
+      background: #fffdf8;
+      color: #3a3026;
+      font: 600 15px/1 system-ui, sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .itg-modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom));
+      box-sizing: border-box;
+    }
+
+    .itg-tabs {
+      display: flex;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid #e7dece;
+      background: #fbf8f1;
+      flex-shrink: 0;
+    }
+    .itg-tab-btn {
+      flex: 1 1 0;
+      min-height: 40px;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid #cfc2b0;
+      border-radius: 8px;
+      background: #fff;
+      color: #463a2e;
+      font: 600 14px/1.2 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .itg-tab-btn[aria-selected="true"] {
+      border-color: #803712;
+      background: #803712;
+      color: #fffdf8;
+    }
+
+    .itg-quickbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+    }
+    .itg-quickbar button {
+      min-height: 36px;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid #d4c6b4;
+      border-radius: 6px;
+      background: #f9f4ea;
+      color: #3a2f24;
+      font: 600 13px/1.2 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .itg-quickbar button:active { background: #efe4d2; }
+
+    .itg-pure-textarea {
+      display: block;
+      width: 100%;
+      min-height: 42dvh;
+      padding: 0.8rem;
+      border: 1px solid #bfb3a2;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1c1b19;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Noto Sans Mono CJK TC", "PingFang TC", "Noto Sans TC", monospace;
+      font-size: 16px;
+      line-height: 1.65;
+      letter-spacing: 0;
+      word-spacing: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      resize: vertical;
+      touch-action: manipulation;
+      box-sizing: border-box;
+    }
+
+    .itg-safe-preview {
+      min-height: 36dvh;
+      padding: 1rem;
+      border: 1px solid #ded3c5;
+      border-top: 4px solid #9b491f;
+      border-radius: 8px;
+      background: #fffdf8;
+      color: #2c2c2c;
+      font: 400 16px/1.8 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .itg-safe-preview img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border-radius: 4px; }
+    .itg-safe-preview figure { margin: 1.2rem 0; }
+    .itg-safe-preview figcaption { margin-top: 0.4rem; color: #625952; font-size: 0.85rem; }
+    .itg-safe-preview blockquote {
+      margin: 1rem 0;
+      padding: 0.7rem 1rem;
+      border-left: 4px solid #9b491f;
+      background: #f4f1ea;
+    }
+    .itg-safe-preview blockquote.it-editorial-note {
+      border: 1px solid #d5e1d7;
+      border-left: 4px solid #426b58;
+      border-radius: 0 8px 8px 0;
+      background: #f1f6f1;
+      color: #263b34;
+    }
+    .itg-safe-preview blockquote.it-editorial-note--update {
+      border-color: #eadfc9;
+      border-left-color: #b58a43;
+      background: #fbf5e8;
+    }
+
+    .itg-modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+      border-top: 1px solid #e2d7c7;
+      background: #f6f0e4;
+      flex-shrink: 0;
+    }
+
+    .itg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid #c0b3a1;
+      border-radius: 8px;
+      background: #fffdf8;
+      color: #2f2820;
+      font: 600 14px/1.2 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-sizing: border-box;
+    }
+    .itg-btn--primary {
+      border-color: #234735;
+      background: #234735;
+      color: #fffdf8;
+    }
+    .itg-btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .itg-btn--accent {
+      border-color: #803712;
+      background: #803712;
+      color: #fffdf8;
+    }
+
+    .itg-field { margin-bottom: 0.75rem; }
+    .itg-field label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 13px;
+      font-weight: 700;
+      color: #463a2e;
+    }
+    .itg-field input[type="text"],
+    .itg-field input[type="url"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid #c4b8a6;
+      border-radius: 8px;
+      background: #fff;
+      color: #1e1c1a;
+      font: 400 16px/1.4 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      box-sizing: border-box;
+    }
+    .itg-file-drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      width: 100%;
+      min-height: 92px;
+      padding: 0.9rem;
+      border: 2px dashed #7f9a8b;
+      border-radius: 10px;
+      background: #f2f7f3;
+      color: #244234;
+      text-align: center;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+    .itg-file-drop input[type="file"] { display: none; }
+    .itg-webp-stats {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+      margin: 0.8rem 0;
+      padding: 0.7rem;
+      border: 1px solid #d5e1d7;
+      border-radius: 10px;
+      background: #f6faf6;
+    }
+    .itg-webp-stats[hidden] { display: none; }
+    .itg-webp-thumb {
+      width: 88px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #c9d5cb;
+      background: #e9eee9;
+    }
+    .itg-webp-meta { font-size: 13px; line-height: 1.55; color: #2a3a31; min-width: 0; overflow-wrap: anywhere; }
+    .itg-badge-ok {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #23583c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .itg-badge-warn {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #9a4718;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .itg-result-box {
+      margin-top: 0.85rem;
+      padding: 0.8rem;
+      border: 1px solid #8fa697;
+      border-radius: 10px;
+      background: #eef6ef;
+    }
+    .itg-result-box[hidden] { display: none; }
+    .itg-copy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+    @media (max-width: 420px) {
+      .itg-copy-grid { grid-template-columns: 1fr; }
+    }
+    .itg-status-line {
+      margin: 0.5rem 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4b4036;
+      overflow-wrap: anywhere;
+    }
+    .itg-status-line[data-tone="error"] { color: #a1271b; font-weight: 600; }
+    .itg-status-line[data-tone="ok"] { color: #1f5c3a; font-weight: 600; }
+  </style>
 <meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://itigre.com/admin/"></head>
 <body>
   <script src="https://unpkg.com/@sveltia/cms@0.265.1/dist/sveltia-cms.js"></script>
@@ -15,5 +370,960 @@
   <script src="./editor-options.js?v=20261207-publish"></script>
   <script src="./ai-assistant.js"></script>
   <script src="./tokyo/register.js"></script>
+
+  <!-- Independent Plugin 1: Official Sveltia Editor Components + Zero-Offset Pure HTML Fallback Modal -->
+  <script data-itigre-plugin="editor-components">
+  (() => {
+    const cms = window.CMS;
+
+    const escapeHtml = (value) => String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+
+    const safeUrl = (value) => {
+      const raw = String(value ?? '').trim();
+      if (!raw) return '';
+      if (/^(?:https?:\/\/|\/(?!\/)|#)/iu.test(raw)) return raw;
+      return '';
+    };
+
+    const parseFragment = (html) => {
+      const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+      return doc.body.firstElementChild;
+    };
+
+    const extractCalloutData = (el) => {
+      if (!el) return { variant: 'context', title: '', content: '', source: '' };
+      const variant = (el.classList.contains('it-editorial-note--update') || el.dataset?.calloutType === 'update')
+        ? 'update' : 'context';
+      const paragraphs = [...el.querySelectorAll(':scope > p')];
+      let title = '';
+      let source = '';
+      const bodyParts = [];
+
+      paragraphs.forEach((p, idx) => {
+        const strong = idx === 0 && p.children.length === 1 && p.firstElementChild?.tagName === 'STRONG'
+          ? p.firstElementChild : null;
+        const small = idx === paragraphs.length - 1 && p.children.length === 1 && p.firstElementChild?.tagName === 'SMALL'
+          ? p.firstElementChild : null;
+        if (strong && !title) {
+          title = strong.textContent.replace(/^📌\s*/u, '').trim();
+        } else if (small && /^來源[：:]/u.test(small.textContent.trim())) {
+          source = small.textContent.trim().replace(/^來源[：:]\s*/u, '').trim();
+        } else {
+          const text = p.textContent.trim();
+          if (text) bodyParts.push(text);
+        }
+      });
+
+      if (!paragraphs.length) {
+        const fallbackText = el.textContent.trim();
+        if (fallbackText) bodyParts.push(fallbackText);
+      }
+
+      return { variant, title, content: bodyParts.join('\n\n'), source };
+    };
+
+    const buildCalloutElement = ({ variant = 'context', title = '', content = '', source = '' }) => {
+      const isUpdate = variant === 'update';
+      const bq = document.createElement('blockquote');
+      bq.className = isUpdate ? 'it-editorial-note it-editorial-note--update' : 'it-editorial-note';
+      bq.setAttribute('data-callout-type', isUpdate ? 'update' : 'context');
+
+      const cleanTitle = String(title ?? '').trim();
+      if (cleanTitle) {
+        const p = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = '📌 ' + cleanTitle;
+        p.append(strong);
+        bq.append(p);
+      }
+
+      const lines = String(content ?? '').trim().split(/\r?\n\s*\r?\n/u).filter(Boolean);
+      if (lines.length) {
+        for (const chunk of lines) {
+          const p = document.createElement('p');
+          p.textContent = chunk.trim();
+          bq.append(p);
+        }
+      } else {
+        const p = document.createElement('p');
+        p.textContent = '';
+        bq.append(p);
+      }
+
+      const cleanSource = String(source ?? '').trim();
+      if (cleanSource) {
+        const p = document.createElement('p');
+        const small = document.createElement('small');
+        small.textContent = '來源：' + cleanSource;
+        p.append(small);
+        bq.append(p);
+      }
+      return bq;
+    };
+
+    const extractFigureData = (el) => {
+      if (!el) return { src: '', alt: '', caption: '', credit: '' };
+      const img = el.querySelector('img');
+      const figcaption = el.querySelector('figcaption');
+      const capSpan = figcaption?.querySelector('.itigre-caption-text');
+      const creditSpan = figcaption?.querySelector('.itigre-caption-credit');
+      const caption = capSpan
+        ? capSpan.textContent.trim()
+        : (figcaption ? figcaption.textContent.trim() : '');
+      const credit = creditSpan ? creditSpan.textContent.replace(/^攝影／出處[：:]\s*/u, '').trim() : '';
+      return {
+        src: img?.getAttribute('src') ?? '',
+        alt: img?.getAttribute('alt') ?? '',
+        caption,
+        credit,
+      };
+    };
+
+    const buildFigureElement = ({ src = '', alt = '', caption = '', credit = '' }, resolveUrl) => {
+      const figure = document.createElement('figure');
+      figure.className = 'itigre-caption-card';
+      const img = document.createElement('img');
+      const url = safeUrl(resolveUrl ? resolveUrl(src) : src);
+      if (url) img.setAttribute('src', url);
+      img.setAttribute('alt', String(alt ?? '').trim());
+      img.setAttribute('loading', 'lazy');
+      figure.append(img);
+
+      const cleanCap = String(caption ?? '').trim();
+      const cleanCredit = String(credit ?? '').trim();
+      if (cleanCap || cleanCredit) {
+        const fc = document.createElement('figcaption');
+        if (cleanCap) {
+          const span = document.createElement('span');
+          span.className = 'itigre-caption-text';
+          span.textContent = cleanCap;
+          fc.append(span);
+        }
+        if (cleanCredit) {
+          const cr = document.createElement('span');
+          cr.className = 'itigre-caption-credit';
+          cr.textContent = '攝影／出處：' + cleanCredit;
+          fc.append(cr);
+        }
+        figure.append(fc);
+      }
+      return figure;
+    };
+
+    if (typeof cms?.registerEditorComponent === 'function') {
+      // 1. 📌 知識加值引言框 (matches ITIGRE reading-callouts.css .it-editorial-note)
+      cms.registerEditorComponent({
+        id: 'knowledge-callout',
+        label: '📌 知識加值引言框',
+        icon: 'sticky_note_2',
+        fields: [
+          {
+            name: 'variant',
+            label: '引言框類型',
+            widget: 'select',
+            default: 'context',
+            options: [
+              { label: '閱讀補充 · CONTEXT', value: 'context' },
+              { label: '資訊更新 · UPDATE', value: 'update' },
+            ],
+          },
+          { name: 'title', label: '標題（選填）', widget: 'string', required: false },
+          { name: 'content', label: '補充內容', widget: 'text', required: true },
+          { name: 'source', label: '資料來源（選填）', widget: 'string', required: false },
+        ],
+        pattern: /^<blockquote\s+class="it-editorial-note(?:\s+it-editorial-note--update)?"[^>]*>[\s\S]*?<\/blockquote>$/mu,
+        fromBlock: (match) => extractCalloutData(parseFragment(match[0])),
+        toBlock: (data) => buildCalloutElement(data).outerHTML,
+        toPreview: (data) => buildCalloutElement(data).outerHTML,
+        htmlSelector: 'blockquote.it-editorial-note',
+        fromBlockHTML: (el) => extractCalloutData(el),
+        toBlockHTML: (data) => buildCalloutElement(data),
+      });
+
+      // 2. 圖說圖片卡片 (<figure> + <figcaption>)
+      cms.registerEditorComponent({
+        id: 'figure-card',
+        label: '圖說圖片卡片',
+        icon: 'photo_library',
+        fields: [
+          { name: 'src', label: '圖片網址（可貼上 WebP 網址或選圖）', widget: 'image', required: true },
+          { name: 'alt', label: '替代文字（Alt）', widget: 'string', required: true },
+          { name: 'caption', label: '圖片說明（Figcaption）', widget: 'string', required: false },
+          { name: 'credit', label: '攝影／出處（選填）', widget: 'string', required: false },
+        ],
+        pattern: /^<figure\s+class="itigre-caption-card"[^>]*>[\s\S]*?<\/figure>$/mu,
+        fromBlock: (match) => extractFigureData(parseFragment(match[0])),
+        toBlock: (data) => buildFigureElement(data).outerHTML,
+        toPreview: (data, getAsset) => buildFigureElement(data, (s) => {
+          try { return getAsset?.(s)?.url ?? s; } catch { return s; }
+        }).outerHTML,
+        htmlSelector: 'figure.itigre-caption-card',
+        fromBlockHTML: (el) => extractFigureData(el),
+        toBlockHTML: (data) => buildFigureElement(data),
+      });
+    }
+
+    // --- Safe HTML Sanitizer for Instant Preview inside the Pure HTML Modal ---
+    const ALLOWED_TAGS = new Set([
+      'P', 'BR', 'HR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+      'STRONG', 'B', 'EM', 'I', 'S', 'DEL', 'U', 'MARK', 'SMALL', 'SUB', 'SUP',
+      'A', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE',
+      'FIGURE', 'FIGCAPTION', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD',
+      'DIV', 'SPAN', 'DETAILS', 'SUMMARY', 'INPUT',
+    ]);
+    const ALLOWED_ATTRS = new Set([
+      'href', 'src', 'alt', 'title', 'class', 'loading', 'target', 'rel',
+      'data-callout-type', 'type', 'checked', 'disabled', 'colspan', 'rowspan',
+    ]);
+
+    function sanitizeHtmlForPreview(rawHtml) {
+      const doc = new DOMParser().parseFromString(String(rawHtml ?? ''), 'text/html');
+      const walk = (parent) => {
+        for (const node of [...parent.childNodes]) {
+          if (node.nodeType === Node.COMMENT_NODE) {
+            node.remove();
+            continue;
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          const tag = node.tagName.toUpperCase();
+          if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'BASE', 'FORM', 'SVG'].includes(tag)) {
+            node.remove();
+            continue;
+          }
+          if (!ALLOWED_TAGS.has(tag)) {
+            const frag = document.createDocumentFragment();
+            while (node.firstChild) frag.append(node.firstChild);
+            walk(frag);
+            node.replaceWith(frag);
+            continue;
+          }
+          for (const attr of [...node.attributes]) {
+            const name = attr.name.toLowerCase();
+            if (name.startsWith('on') || !ALLOWED_ATTRS.has(name)) {
+              node.removeAttribute(attr.name);
+              continue;
+            }
+            if (name === 'href' || name === 'src') {
+              const clean = safeUrl(attr.value);
+              if (!clean) node.removeAttribute(attr.name);
+              else node.setAttribute(attr.name, clean);
+            }
+            if (tag === 'INPUT' && name === 'type' && attr.value.toLowerCase() !== 'checkbox') {
+              node.remove();
+              break;
+            }
+          }
+          if (tag === 'INPUT' && node.isConnected) {
+            node.setAttribute('type', 'checkbox');
+            node.setAttribute('disabled', '');
+          }
+          if (node.isConnected) walk(node);
+        }
+      };
+      walk(doc.body);
+      return doc.body.innerHTML;
+    }
+
+    // --- Pure Native <textarea> HTML Fallback Modal ---
+    const nativeValueSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+
+    function findRawToggleButton(bodySection) {
+      const toolbar = bodySection?.querySelector('[role="toolbar"]');
+      if (!toolbar) return null;
+      return [...toolbar.querySelectorAll('button')].find((btn) => {
+        const label = (btn.getAttribute('aria-label') || btn.textContent || '').toLowerCase();
+        return label.includes('html') || label.includes('markdown') || label.includes('原始碼') || label.includes('raw');
+      }) || null;
+    }
+
+    async function ensureRawTextarea(bodySection) {
+      let ta = bodySection?.querySelector('textarea');
+      if (ta) return ta;
+      const toggle = findRawToggleButton(bodySection);
+      if (toggle) {
+        toggle.click();
+        for (let i = 0; i < 12; i++) {
+          await new Promise((r) => requestAnimationFrame(r));
+          ta = bodySection.querySelector('textarea');
+          if (ta) return ta;
+        }
+      }
+      return null;
+    }
+
+    let modal;
+    let pureTa;
+    let previewBox;
+    let statusEl;
+    let tabEdit;
+    let tabPreview;
+    let editPane;
+    let previewPane;
+    let activeBodySection = null;
+
+    function switchTab(mode) {
+      const isEdit = mode === 'edit';
+      tabEdit.setAttribute('aria-selected', String(isEdit));
+      tabPreview.setAttribute('aria-selected', String(!isEdit));
+      editPane.hidden = !isEdit;
+      previewPane.hidden = isEdit;
+      if (!isEdit) {
+        const raw = pureTa.value;
+        previewBox.innerHTML = raw.trim()
+          ? sanitizeHtmlForPreview(raw)
+          : '<p style="color:#776e65">目前正文為空，請先在原始碼分頁輸入內容。</p>';
+      }
+    }
+
+    function insertSnippet(before, after = '', placeholder = '') {
+      const start = pureTa.selectionStart ?? pureTa.value.length;
+      const end = pureTa.selectionEnd ?? start;
+      const selected = pureTa.value.slice(start, end) || placeholder;
+      const inserted = before + selected + after;
+      pureTa.value = pureTa.value.slice(0, start) + inserted + pureTa.value.slice(end);
+      const cursorPos = start + before.length + selected.length;
+      pureTa.focus();
+      pureTa.setSelectionRange(cursorPos, cursorPos);
+    }
+
+    function ensurePureHtmlModal() {
+      if (modal) return modal;
+      modal = document.createElement('div');
+      modal.className = 'itg-modal-backdrop';
+      modal.hidden = true;
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', '純淨 HTML 編輯框與安全即時預覽');
+
+      modal.innerHTML = `
+        <div class="itg-modal-sheet">
+          <div class="itg-modal-head">
+            <h2>📝 純淨 HTML 編輯框（原生零偏移）</h2>
+            <button type="button" class="itg-modal-close" data-close aria-label="關閉">✕</button>
+          </div>
+          <div class="itg-tabs" role="tablist">
+            <button type="button" class="itg-tab-btn" role="tab" data-tab="edit" aria-selected="true">原生原始碼</button>
+            <button type="button" class="itg-tab-btn" role="tab" data-tab="preview" aria-selected="false">安全即時預覽</button>
+          </div>
+          <div class="itg-modal-body">
+            <div data-pane="edit">
+              <div class="itg-quickbar" aria-label="快速插入 HTML 語法">
+                <button type="button" data-snip="p">&lt;p&gt;</button>
+                <button type="button" data-snip="h2">H2</button>
+                <button type="button" data-snip="h3">H3</button>
+                <button type="button" data-snip="strong">粗體</button>
+                <button type="button" data-snip="a">連結</button>
+                <button type="button" data-snip="todo">☑ 待辦清單</button>
+                <button type="button" data-snip="callout">📌 引言框</button>
+                <button type="button" data-snip="figure">🖼 圖說卡</button>
+              </div>
+              <textarea class="itg-pure-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="在此直接編輯 HTML / Markdown（純原生 textarea，無疊層偏移）"></textarea>
+            </div>
+            <div data-pane="preview" hidden>
+              <div class="itg-safe-preview" aria-live="polite"></div>
+            </div>
+            <p class="itg-status-line" data-status></p>
+          </div>
+          <div class="itg-modal-foot">
+            <button type="button" class="itg-btn" data-close>取消</button>
+            <button type="button" class="itg-btn itg-btn--accent" data-apply>套用回正文</button>
+          </div>
+        </div>
+      `;
+
+      pureTa = modal.querySelector('.itg-pure-textarea');
+      previewBox = modal.querySelector('.itg-safe-preview');
+      statusEl = modal.querySelector('[data-status]');
+      tabEdit = modal.querySelector('[data-tab="edit"]');
+      tabPreview = modal.querySelector('[data-tab="preview"]');
+      editPane = modal.querySelector('[data-pane="edit"]');
+      previewPane = modal.querySelector('[data-pane="preview"]');
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.closest('[data-close]')) {
+          modal.hidden = true;
+        }
+      });
+      tabEdit.addEventListener('click', () => switchTab('edit'));
+      tabPreview.addEventListener('click', () => switchTab('preview'));
+
+      const snippets = {
+        p: ['<p>', '</p>\n', '段落文字'],
+        h2: ['<h2>', '</h2>\n', '段落主標題'],
+        h3: ['<h3>', '</h3>\n', '段落次標題'],
+        strong: ['<strong>', '</strong>', '重點文字'],
+        a: ['<a href="https://">', '</a>', '連結文字'],
+        todo: ['<ul class="contains-task-list">\n  <li class="task-list-item"><input type="checkbox" disabled> ', '</li>\n  <li class="task-list-item"><input type="checkbox" disabled> 待辦項目二</li>\n</ul>\n', '待辦項目一'],
+        callout: ['<blockquote class="it-editorial-note" data-callout-type="context">\n  <p><strong>📌 ', '</strong></p>\n  <p>補充內容寫在這裡。</p>\n  <p><small>來源：填寫出處</small></p>\n</blockquote>\n', '知識補充標題'],
+        figure: ['<figure class="itigre-caption-card">\n  <img src="https://itigre.com/images/uploads/..." alt="圖片替代文字" loading="lazy" />\n  <figcaption><span class="itigre-caption-text">', '</span></figcaption>\n</figure>\n', '圖片說明文字'],
+      };
+      modal.querySelector('.itg-quickbar').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-snip]');
+        if (!btn) return;
+        const spec = snippets[btn.dataset.snip];
+        if (spec) insertSnippet(spec[0], spec[1], spec[2]);
+      });
+
+      modal.querySelector('[data-apply]').addEventListener('click', async () => {
+        const target = activeBodySection || document.querySelector('section[data-key-path="body"]');
+        const ta = await ensureRawTextarea(target);
+        if (!ta) {
+          statusEl.dataset.tone = 'error';
+          statusEl.textContent = '找不到正文編輯框，請先確認文章編輯頁已開啟。';
+          return;
+        }
+        if (nativeValueSetter) nativeValueSetter.call(ta, pureTa.value);
+        else ta.value = pureTa.value;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        ta.dispatchEvent(new Event('change', { bubbles: true }));
+        statusEl.dataset.tone = 'ok';
+        statusEl.textContent = '已安全回填至正文欄位。';
+        setTimeout(() => { modal.hidden = true; }, 350);
+      });
+
+      document.body.append(modal);
+      return modal;
+    }
+
+    async function openPureHtmlModal(bodySection) {
+      ensurePureHtmlModal();
+      activeBodySection = bodySection;
+      statusEl.textContent = '';
+      delete statusEl.dataset.tone;
+
+      const ta = await ensureRawTextarea(bodySection);
+      pureTa.value = ta ? ta.value : (bodySection?.querySelector('[data-lexical-editor="true"]')?.innerHTML ?? '');
+      switchTab('edit');
+      modal.hidden = false;
+      requestAnimationFrame(() => pureTa.focus());
+    }
+
+    function attachPureHtmlButton() {
+      const bodySection = document.querySelector('section[data-key-path="body"]');
+      if (!bodySection) return;
+      const header = bodySection.querySelector(':scope > header');
+      if (!header || header.querySelector('.itg-raw-trigger')) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'itg-raw-trigger';
+      btn.textContent = '📝 純淨 HTML';
+      btn.title = '開啟原生零偏移 HTML 編輯框與安全預覽';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openPureHtmlModal(bodySection);
+      });
+
+      const menuBtn = header.querySelector('button');
+      if (menuBtn) header.insertBefore(btn, menuBtn);
+      else header.append(btn);
+    }
+
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        attachPureHtmlButton();
+      });
+    };
+
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('hashchange', schedule);
+    schedule();
+  })();
+  </script>
+
+  <!-- Independent Plugin 2: WebP <= 100KB Auto-Compressor, GitHub Uploader & One-Click URL Copy -->
+  <script data-itigre-plugin="webp-uploader">
+  (() => {
+    const MAX_BYTES = 102400; // Strict <= 100 KB (102,400 bytes)
+    const MAX_EDGE = 1200;
+    const PUBLIC_ORIGIN = 'https://itigre.com';
+    const DEFAULT_REPO = 'halafish1224/itigre-astro';
+    const DEFAULT_BRANCH = 'main';
+
+    let repoConfigPromise = null;
+
+    function getGitHubToken() {
+      for (const key of ['sveltia-cms.user', 'decap-cms-user', 'netlify-cms-user']) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.token === 'string' && parsed.token.trim()) {
+            return parsed.token.trim();
+          }
+        } catch { /* ignore storage errors */ }
+      }
+      return null;
+    }
+
+    async function getRepoConfig() {
+      if (!repoConfigPromise) {
+        repoConfigPromise = fetch('/admin/config.yml', { cache: 'no-store' })
+          .then((res) => (res.ok ? res.text() : ''))
+          .then((yml) => {
+            const repo = yml.match(/^\s*repo:\s*([^\s#]+)/mu)?.[1] || DEFAULT_REPO;
+            const branch = yml.match(/^\s*branch:\s*([^\s#]+)/mu)?.[1] || DEFAULT_BRANCH;
+            return { repo, branch };
+          })
+          .catch(() => ({ repo: DEFAULT_REPO, branch: DEFAULT_BRANCH }));
+      }
+      return repoConfigPromise;
+    }
+
+    function taipeiYearMonth() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).formatToParts(new Date());
+      const get = (type) => parts.find((p) => p.type === type)?.value || '00';
+      return {
+        year: get('year'),
+        month: get('month'),
+        stamp: `${get('year')}${get('month')}${get('day')}-${get('hour')}${get('minute')}${get('second')}`,
+      };
+    }
+
+    function sanitizeFileBase(name) {
+      const withoutExt = String(name ?? '').replace(/\.[^.]+$/u, '');
+      const ascii = withoutExt
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, '-')
+        .replace(/^-+|-+$/gu, '')
+        .slice(0, 42);
+      return ascii || 'photo';
+    }
+
+    async function loadBitmap(file) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const bitmap = await createImageBitmap(file);
+          return { source: bitmap, width: bitmap.width, height: bitmap.height, cleanup: () => bitmap.close?.() };
+        } catch { /* fallback to Image */ }
+      }
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => resolve({
+          source: img,
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          cleanup: () => URL.revokeObjectURL(url),
+        });
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('無法解碼此圖片格式'));
+        };
+        img.src = url;
+      });
+    }
+
+    function canvasToWebpBlob(canvas, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (!blob) reject(new Error('瀏覽器無法輸出 WebP 檔案'));
+          else resolve(blob);
+        }, 'image/webp', quality);
+      });
+    }
+
+    async function isRealWebp(blob) {
+      if (!blob || blob.type !== 'image/webp' || blob.size < 12) return false;
+      const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+      const riff = String.fromCharCode(header[0], header[1], header[2], header[3]);
+      const webp = String.fromCharCode(header[8], header[9], header[10], header[11]);
+      return riff === 'RIFF' && webp === 'WEBP';
+    }
+
+    async function compressToWebpUnder100KB(file) {
+      const decoded = await loadBitmap(file);
+      try {
+        const origW = decoded.width;
+        const origH = decoded.height;
+        const initialScale = Math.min(1, MAX_EDGE / Math.max(origW, origH));
+        const candidateWidths = [];
+        const baseW = Math.max(1, Math.round(origW * initialScale));
+        candidateWidths.push(baseW);
+        for (const cap of [960, 800, 640, 480, 360]) {
+          const scaled = Math.round(origW * Math.min(1, cap / Math.max(origW, origH)));
+          if (scaled < candidateWidths[candidateWidths.length - 1] && scaled >= 160) {
+            candidateWidths.push(scaled);
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        if (!ctx) throw new Error('無法建立 Canvas 2D 環境');
+
+        let bestOverall = null;
+
+        for (const targetW of candidateWidths) {
+          const targetH = Math.max(1, Math.round((origH * targetW) / origW));
+          canvas.width = targetW;
+          canvas.height = targetH;
+          ctx.clearRect(0, 0, targetW, targetH);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(decoded.source, 0, 0, targetW, targetH);
+
+          // Try quality 0.82 first
+          const firstBlob = await canvasToWebpBlob(canvas, 0.82);
+          if (!(await isRealWebp(firstBlob))) {
+            throw new Error('目前瀏覽器不支援 Canvas 輸出真實 image/webp');
+          }
+          if (firstBlob.size <= MAX_BYTES) {
+            return { blob: firstBlob, width: targetW, height: targetH, origW, origH, quality: 0.82 };
+          }
+
+          // Binary search quality in [0.30, 0.82]
+          let low = 0.30;
+          let high = 0.82;
+          let bestAtWidth = null;
+          for (let step = 0; step < 7; step++) {
+            const mid = Math.round(((low + high) / 2) * 100) / 100;
+            const probe = await canvasToWebpBlob(canvas, mid);
+            if (probe.size <= MAX_BYTES) {
+              bestAtWidth = { blob: probe, width: targetW, height: targetH, origW, origH, quality: mid };
+              low = mid;
+            } else {
+              high = mid;
+            }
+          }
+          if (bestAtWidth) return bestAtWidth;
+
+          const minProbe = await canvasToWebpBlob(canvas, 0.25);
+          bestOverall = { blob: minProbe, width: targetW, height: targetH, origW, origH, quality: 0.25 };
+          if (minProbe.size <= MAX_BYTES) return bestOverall;
+        }
+
+        return bestOverall;
+      } finally {
+        decoded.cleanup();
+      }
+    }
+
+    async function blobToBase64(blob) {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    async function copyTextWithFallback(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch { /* fallback below for iOS Safari gesture quirks */ }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;opacity:0;font-size:16px;';
+      document.body.append(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove();
+      return ok;
+    }
+
+    async function uploadWebpToGitHub(repoPath, blob, token, repo, branch) {
+      const base64 = await blobToBase64(blob);
+      const endpoint = `https://api.github.com/repos/${repo}/contents/${repoPath.split('/').map(encodeURIComponent).join('/')}`;
+      const response = await fetch(endpoint, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: `Upload WebP image: ${repoPath}`,
+          content: base64,
+          branch,
+        }),
+      });
+      return response;
+    }
+
+    const formatKB = (bytes) => (bytes / 1024).toFixed(1) + ' KB';
+
+    // Build Floating Trigger Button
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.className = 'itg-webp-fab';
+    fab.textContent = '📷 WebP <100KB';
+    fab.setAttribute('aria-label', '開啟 WebP 100KB 自動壓縮與上傳工具');
+    document.body.append(fab);
+
+    // Build Modal Drawer
+    const backdrop = document.createElement('div');
+    backdrop.className = 'itg-modal-backdrop';
+    backdrop.hidden = true;
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'WebP 100KB 自動壓縮上傳與複製網址');
+
+    backdrop.innerHTML = `
+      <div class="itg-modal-sheet">
+        <div class="itg-modal-head">
+          <h2>📷 WebP &le; 100 KB 壓縮上傳</h2>
+          <button type="button" class="itg-modal-close" data-close aria-label="關閉">✕</button>
+        </div>
+        <div class="itg-modal-body">
+          <label class="itg-file-drop">
+            <strong>點此選擇手機相簿圖片</strong>
+            <span style="font-size:12px;color:#4d6356">自動縮放最長邊 &le; 1200px 並壓縮為真實 WebP（嚴格 &le; 100 KB）</span>
+            <input type="file" accept="image/*" data-file>
+          </label>
+
+          <div class="itg-webp-stats" data-stats hidden>
+            <img class="itg-webp-thumb" data-thumb alt="WebP 縮圖預覽">
+            <div class="itg-webp-meta" data-meta></div>
+          </div>
+
+          <div class="itg-field" data-name-wrap hidden>
+            <label for="itg-webp-filename">儲存檔名（自動去除特殊字元，路徑：public/images/uploads/YYYY/MM/）</label>
+            <input id="itg-webp-filename" type="text" data-filename autocomplete="off" autocapitalize="off">
+          </div>
+
+          <div class="itg-field" data-alt-wrap hidden>
+            <label for="itg-webp-alt">圖片替代文字 Alt（選填，用於 Markdown / &lt;img&gt; 複製）</label>
+            <input id="itg-webp-alt" type="text" data-alt placeholder="例如：東京丸之內冬日街景">
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.4rem;">
+            <button type="button" class="itg-btn itg-btn--primary" data-upload disabled>上傳至 GitHub 並產生網址</button>
+            <a class="itg-btn" data-download hidden download>⬇ 下載 .webp</a>
+          </div>
+
+          <p class="itg-status-line" data-status role="status" aria-live="polite"></p>
+
+          <div class="itg-result-box" data-result hidden>
+            <div class="itg-field" style="margin-bottom:0.4rem;">
+              <label for="itg-webp-url" data-url-label>預計公開 WebP 網址（上傳完成後啟用複製）</label>
+              <input id="itg-webp-url" type="url" readonly data-url>
+            </div>
+            <div class="itg-copy-grid">
+              <button type="button" class="itg-btn itg-btn--primary" data-copy="url" disabled>📋 複製網址</button>
+              <button type="button" class="itg-btn" data-copy="md" disabled>📝 複製 Markdown</button>
+              <button type="button" class="itg-btn" data-copy="img" disabled>🏷 複製 &lt;img&gt;</button>
+            </div>
+            <p class="itg-status-line" data-copy-feedback></p>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.append(backdrop);
+
+    const fileInput = backdrop.querySelector('[data-file]');
+    const statsBox = backdrop.querySelector('[data-stats]');
+    const thumbImg = backdrop.querySelector('[data-thumb]');
+    const metaEl = backdrop.querySelector('[data-meta]');
+    const nameWrap = backdrop.querySelector('[data-name-wrap]');
+    const altWrap = backdrop.querySelector('[data-alt-wrap]');
+    const filenameInput = backdrop.querySelector('[data-filename]');
+    const altInput = backdrop.querySelector('[data-alt]');
+    const uploadBtn = backdrop.querySelector('[data-upload]');
+    const downloadLink = backdrop.querySelector('[data-download]');
+    const statusLine = backdrop.querySelector('[data-status]');
+    const resultBox = backdrop.querySelector('[data-result]');
+    const urlLabel = backdrop.querySelector('[data-url-label]');
+    const urlInput = backdrop.querySelector('[data-url]');
+    const copyButtons = [...backdrop.querySelectorAll('button[data-copy]')];
+    const copyFeedback = backdrop.querySelector('[data-copy-feedback]');
+
+    let currentCompressed = null;
+    let currentThumbUrl = null;
+    let currentYm = null;
+    let currentPublicUrl = '';
+    let isUploaded = false;
+
+    function setCopyEnabled(enabled) {
+      isUploaded = enabled;
+      copyButtons.forEach((btn) => { btn.disabled = !enabled; });
+      urlLabel.textContent = enabled
+        ? '已上傳公開 WebP 網址（可一鍵複製）'
+        : '預計公開 WebP 網址（按上方「上傳至 GitHub」後啟用複製）';
+    }
+
+    function setStatus(text, tone = '') {
+      statusLine.textContent = text;
+      if (tone) statusLine.dataset.tone = tone;
+      else delete statusLine.dataset.tone;
+    }
+
+    function openDrawer() {
+      backdrop.hidden = false;
+      const hasToken = Boolean(getGitHubToken());
+      if (!currentCompressed) {
+        setStatus(hasToken
+          ? '已偵測到現有 GitHub 登入憑證，選取圖片即可壓縮並直接上傳。'
+          : '目前尚未偵測到 GitHub 登入憑證（測試或未登入模式）：仍可在本機壓縮至 ≤ 100 KB 並預覽／下載。');
+      }
+    }
+
+    fab.addEventListener('click', openDrawer);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop || e.target.closest('[data-close]')) {
+        backdrop.hidden = true;
+      }
+    });
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      resultBox.hidden = true;
+      setCopyEnabled(false);
+      copyFeedback.textContent = '';
+      uploadBtn.disabled = true;
+      setStatus('正在縮放並壓縮為 WebP（目標 ≤ 100 KB）...');
+
+      try {
+        const result = await compressToWebpUnder100KB(file);
+        if (currentThumbUrl) URL.revokeObjectURL(currentThumbUrl);
+        currentThumbUrl = URL.createObjectURL(result.blob);
+        currentCompressed = result;
+        currentYm = taipeiYearMonth();
+
+        const safeName = `${sanitizeFileBase(file.name)}-${currentYm.stamp}.webp`;
+        filenameInput.value = safeName;
+        if (!altInput.value.trim()) {
+          altInput.value = String(file.name || '').replace(/\.[^.]+$/u, '');
+        }
+
+        thumbImg.src = currentThumbUrl;
+        downloadLink.href = currentThumbUrl;
+        downloadLink.download = safeName;
+        downloadLink.hidden = false;
+
+        const savedPct = file.size > 0
+          ? Math.max(0, Math.round((1 - result.blob.size / file.size) * 100))
+          : 0;
+        const withinLimit = result.blob.size <= MAX_BYTES;
+
+        metaEl.innerHTML = '';
+        const line1 = document.createElement('div');
+        line1.textContent = `原圖：${formatKB(file.size)}（${result.origW}×${result.origH}）`;
+        const line2 = document.createElement('div');
+        line2.innerHTML = `<strong>WebP：${formatKB(result.blob.size)}</strong>（${result.width}×${result.height}，q=${result.quality}，省 ${savedPct}%）`;
+        const badge = document.createElement('span');
+        badge.className = withinLimit ? 'itg-badge-ok' : 'itg-badge-warn';
+        badge.textContent = withinLimit
+          ? `✓ 符合 ≤ 100 KB（${result.blob.size.toLocaleString()} bytes）`
+          : `⚠ 超出 100 KB（${result.blob.size.toLocaleString()} bytes）`;
+        metaEl.append(line1, line2, badge);
+
+        statsBox.hidden = false;
+        nameWrap.hidden = false;
+        altWrap.hidden = false;
+        uploadBtn.disabled = !withinLimit;
+
+        const previewPath = `images/uploads/${currentYm.year}/${currentYm.month}/${safeName}`;
+        currentPublicUrl = `${PUBLIC_ORIGIN}/${previewPath}`;
+        urlInput.value = currentPublicUrl;
+        resultBox.hidden = !withinLimit;
+        setCopyEnabled(false);
+        setStatus(withinLimit
+          ? `壓縮完成！目標路徑：public/${previewPath}`
+          : '此圖片極為複雜，即使降尺寸仍超過 100 KB，請先裁切再試。', withinLimit ? 'ok' : 'error');
+      } catch (err) {
+        setStatus('壓縮失敗：' + (err?.message || '未知錯誤'), 'error');
+      } finally {
+        fileInput.value = '';
+      }
+    });
+
+    filenameInput.addEventListener('input', () => {
+      if (!currentYm || isUploaded) return;
+      const cleanBase = sanitizeFileBase(filenameInput.value || 'photo');
+      currentPublicUrl = `${PUBLIC_ORIGIN}/images/uploads/${currentYm.year}/${currentYm.month}/${cleanBase}.webp`;
+      urlInput.value = currentPublicUrl;
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!currentCompressed || currentCompressed.blob.size > MAX_BYTES) return;
+      const token = getGitHubToken();
+      if (!token) {
+        setStatus('尚未登入 GitHub（測試或未登入模式），無法上傳；請於正式 CMS 以 GitHub OAuth／Token 登入後再上傳，或按「下載 .webp」。', 'error');
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      setStatus('正在上傳 WebP 至 GitHub 專案圖片目錄...');
+      try {
+        const { repo, branch } = await getRepoConfig();
+        const ym = currentYm || taipeiYearMonth();
+        const cleanBase = sanitizeFileBase(filenameInput.value || 'photo');
+        let finalName = `${cleanBase}.webp`;
+        let repoPath = `public/images/uploads/${ym.year}/${ym.month}/${finalName}`;
+
+        let res = await uploadWebpToGitHub(repoPath, currentCompressed.blob, token, repo, branch);
+        if (res.status === 422) {
+          const suffix = Math.random().toString(36).slice(2, 6);
+          finalName = `${cleanBase}-${suffix}.webp`;
+          repoPath = `public/images/uploads/${ym.year}/${ym.month}/${finalName}`;
+          res = await uploadWebpToGitHub(repoPath, currentCompressed.blob, token, repo, branch);
+        }
+
+        if (!res.ok) {
+          const detail = await res.json().catch(() => ({}));
+          throw new Error(`GitHub API ${res.status}${detail?.message ? '：' + detail.message : ''}`);
+        }
+
+        filenameInput.value = finalName;
+        currentPublicUrl = `${PUBLIC_ORIGIN}/images/uploads/${ym.year}/${ym.month}/${finalName}`;
+        urlInput.value = currentPublicUrl;
+        resultBox.hidden = false;
+        setCopyEnabled(true);
+        copyFeedback.textContent = '';
+        setStatus(`上傳成功（${repo}@${branch}）！已啟用一鍵複製；前台網址約需等自動部署（3–5 分鐘）後生效。`, 'ok');
+      } catch (err) {
+        setStatus('上傳失敗：' + (err?.message || '網路或權限錯誤'), 'error');
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    backdrop.querySelector('.itg-copy-grid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-copy]');
+      if (!btn || btn.disabled || !isUploaded || !currentPublicUrl) return;
+      const alt = (altInput.value || '').trim().replaceAll('"', '&quot;').replaceAll(']', '');
+      const kind = btn.dataset.copy;
+      let text = currentPublicUrl;
+      if (kind === 'md') text = `![${alt || '圖片說明'}](${currentPublicUrl})`;
+      if (kind === 'img') text = `<img src="${currentPublicUrl}" alt="${alt || '圖片說明'}" loading="lazy" />`;
+
+      const ok = await copyTextWithFallback(text);
+      copyFeedback.dataset.tone = ok ? 'ok' : 'error';
+      copyFeedback.textContent = ok
+        ? `已複製${kind === 'url' ? '完整網址' : kind === 'md' ? ' Markdown 語法' : ' <img> 語法'} ✓`
+        : '自動複製受瀏覽器限制，請長按上方網址欄位手動複製。';
+    });
+  })();
+  </script>
 </body>
 </html>

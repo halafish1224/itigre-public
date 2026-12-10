@@ -10,7 +10,26 @@ backend:
 field_defaults:
   richtext:
     modes: [rich_text, raw]
-    editor_components: [code-block, image, table, hr]
+    buttons:
+      - heading-one
+      - heading-two
+      - heading-three
+      - bold
+      - italic
+      - strikethrough
+      - link
+      - bulleted-list
+      - numbered-list
+      - quote
+      - code
+    editor_components:
+      - code-block
+      - image
+      - table
+      - hr
+      - knowledge-callout
+      - figure-card
+    sanitize_preview: true
 
 app_title: ITIGRE 文章管理
 site_url: https://itigre.com
@@ -34,7 +53,7 @@ media_libraries:
     transformations:
       raster_image:
         format: webp
-        quality: 75
+        quality: 82
         width: 1200
         height: 1200
 
@@ -214,9 +233,10 @@ collections:
         label: 正文
         widget: richtext
         format: html
+        modes: [rich_text, raw]
         required: true
         sanitize_preview: true
-        hint: 可切換視覺編輯、HTML 與即時預覽。含自訂樣式或嵌入內容時，請用 HTML 模式修改。
+        hint: 可切換視覺編輯、HTML 與即時預覽。含自訂樣式或嵌入內容時，請用 HTML 模式或上方「純淨 HTML」按鈕修改。
       - { name: cover_image, label: 封面圖片, widget: image, required: false }
       - name: media_embeds
         label: 影片／相簿連結
@@ -291,8 +311,9 @@ collections:
         label: 正文
         widget: richtext
         required: true
-        modes: [raw, rich_text]
-        hint: 舊文預設以 Markdown 原始碼開啟。若有自訂 HTML、嵌入內容或原圖屬性，請用原始碼修改並預覽。
+        modes: [rich_text, raw]
+        sanitize_preview: true
+        hint: 支援所見即所得與 Markdown 原始碼雙模式切換。若有複雜自訂 HTML 或原圖屬性，請切至原始碼或使用「純淨 HTML」修改並預覽。
       - { name: cover_image, label: 封面圖片, widget: image, required: false }
       - name: media_embeds
         label: 影片／相簿連結
