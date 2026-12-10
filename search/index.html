@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-Hant" data-astro-cid-wp2l4cmv class="itigre-skin"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="搜尋 ITIGRE 的新文章、旅行典藏與三商虎紀錄。"><title>搜尋全站｜ITIGRE</title><link rel="stylesheet" href="/pagefind/pagefind-ui.css"><link rel="stylesheet" href="/_astro/search.CMN6tAU-.css"><link rel="stylesheet" href="/styles/reading-experience.css"><script defer src="/scripts/reading-experience.js"></script><link id="itigre-media-frame-css" rel="stylesheet" href="/styles/media-frame.css"><link id="itigre-photo-layout-css" rel="stylesheet" href="/styles/photo-layout.css"><script id="itigre-photo-layout-js" defer src="/scripts/photo-layout.js"></script><meta property="og:type" content="website"><meta property="og:site_name" content="ITIGRE"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="搜尋全站｜ITIGRE"><meta property="og:description" content="搜尋 ITIGRE 的新文章、旅行典藏與三商虎紀錄。"><meta property="og:url" content="https://itigre.com/search/"><meta property="og:image" content="https://itigre.com/images/og-default.webp"><meta property="og:image:secure_url" content="https://itigre.com/images/og-default.webp"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://itigre.com/images/og-default.webp"><meta name="twitter:title" content="搜尋全站｜ITIGRE"><meta name="twitter:description" content="搜尋 ITIGRE 的新文章、旅行典藏與三商虎紀錄。"><link rel="canonical" href="https://itigre.com/search/"><link id="itigre-site-visual-css" rel="stylesheet" href="/styles/site-visual-system.css?v=6456a88f4d"><link id="itigre-knowledge-navigation-css" rel="stylesheet" href="/styles/knowledge-navigation.css?v=40e4bacbf0"><script defer src="/itigre-palette.js?v=1774a22405"></script></head><body data-astro-cid-wp2l4cmv class="it-visual-system"><main class="search-main" id="top" data-astro-cid-wp2l4cmv><nav class="site-nav" aria-label="全站導覽" data-pagefind-ignore data-astro-cid-wp2l4cmv><a href="/" data-astro-cid-wp2l4cmv>ITIGRE 首頁</a><a href="/knowledge/" data-astro-cid-wp2l4cmv>知識索引</a><a href="/reading-guide/" data-astro-cid-wp2l4cmv>閱讀指南</a><a href="/tigers/players/" data-astro-cid-wp2l4cmv>三商虎點將錄</a></nav><header class="search-header" data-astro-cid-wp2l4cmv><p class="eyebrow" data-astro-cid-wp2l4cmv>ITIGRE · FULL-TEXT SEARCH</p><h1 data-astro-cid-wp2l4cmv>搜尋全站</h1><p class="intro" data-astro-cid-wp2l4cmv>從旅行文章、典藏故事和三商虎的人物紀錄，找下一篇想讀的內容。</p></header><section class="search-panel" aria-label="搜尋表單與結果" data-astro-cid-wp2l4cmv><div id="site-search" aria-label="ITIGRE 全站搜尋" data-astro-cid-wp2l4cmv></div><p id="search-unavailable" role="status" hidden data-astro-cid-wp2l4cmv>搜尋索引目前無法載入。你也可以到<a href="/reading-guide/" data-astro-cid-wp2l4cmv>閱讀指南</a>找文章。</p><noscript>全站搜尋需要 JavaScript。你也可以瀏覽<a href="/reading-guide/" data-astro-cid-wp2l4cmv>閱讀指南</a>。</noscript></section><footer class="site-footer" data-pagefind-ignore data-astro-cid-wp2l4cmv><a href="/" data-astro-cid-wp2l4cmv>← 返回 ITIGRE 首頁</a> · <a href="/reading-guide/" data-astro-cid-wp2l4cmv>閱讀指南</a> · <a href="/knowledge/" data-astro-cid-wp2l4cmv>知識索引</a></footer></main><script defer src="/pagefind/pagefind-ui.js"></script><script>
+      document.addEventListener('DOMContentLoaded', () => {
+        if (typeof window.PagefindUI !== 'function') {
+          document.getElementById('search-unavailable').hidden = false;
+          return;
+        }
+        const ui = new window.PagefindUI({
+          element: '#site-search',
+          bundlePath: '/pagefind/',
+          showImages: false,
+          showSubResults: false,
+          translations: {
+            placeholder: '搜尋文章、東京景點、三商虎…',
+            clear_search: '清除',
+            load_more: '顯示更多',
+            search_label: '搜尋全站文章',
+            filters_label: '篩選分類',
+            zero_results: '找不到「[SEARCH_TERM]」',
+            many_results: '「[SEARCH_TERM]」找到 [COUNT] 筆結果',
+            one_result: '「[SEARCH_TERM]」找到 1 筆結果',
+            alt_search: '沒有符合「[SEARCH_TERM]」的結果，顯示「[DIFFERENT_TERM]」的結果',
+            searching: '搜尋「[SEARCH_TERM]」中…'
+          }
+        });
+        const syncQueryParam = (term) => {
+          const url = new URL(window.location.href);
+          if (term) url.searchParams.set('q', term);
+          else url.searchParams.delete('q');
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        };
+        const initialQuery = (new URLSearchParams(window.location.search).get('q') ?? '').trim();
+        if (initialQuery && typeof ui.triggerSearch === 'function') {
+          ui.triggerSearch(initialQuery);
+        }
+        const root = document.getElementById('site-search');
+        root?.addEventListener('input', (event) => {
+          if (event.target instanceof HTMLInputElement && event.target.classList.contains('pagefind-ui__search-input')) {
+            syncQueryParam(event.target.value.trim());
+          }
+        });
+        root?.addEventListener('click', (event) => {
+          if (event.target instanceof HTMLElement && event.target.closest('.pagefind-ui__search-clear')) {
+            syncQueryParam('');
+          }
+        });
+      }, { once: true });
+    </script><button type="button" class="itg-back-to-top" aria-hidden="true" tabindex="-1">回到頂端 <span aria-hidden="true">↑</span></button></body></html>
