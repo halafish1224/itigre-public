@@ -97,6 +97,115 @@
     }
   }
   const excluded = 'nav,header,footer,aside,.cover,.itigre-tigers-cover,.tigers-illustration,.sport-visual,.ith-photo-window,.discovery-card,.home-story,[data-media-frame="off"],[data-photo-layout="off"],.itigre-photo-dialog';
+  const lightboxExcluded = 'nav,header,footer,aside,.cover,.itigre-tigers-cover,.tigers-illustration,.sport-visual,.ith-photo-window,.discovery-card,.home-story,[data-media-frame="off"],[data-lightbox="off"],.itigre-photo-dialog';
+  function resolveFullImageSrc(src) {
+    if (!src) return '';
+    if (/^https?:\/\/res\.cloudinary\.com\//i.test(src)) {
+      return src.replace(/\/c_limit,w_1200,h_1200\//, '/');
+    }
+    return src;
+  }
+  function initLightbox() {
+    if (typeof HTMLDialogElement === 'undefined' || typeof HTMLDialogElement.prototype.showModal !== 'function') return;
+    if (document.querySelector('script[src*="itigre-photo.js"]')) return;
+    let dialog, stage, viewer, caption, closeBtn, activeTrigger;
+    function ensureDialog() {
+      if (dialog) return;
+      dialog = document.createElement('dialog');
+      dialog.className = 'itigre-photo-dialog itigre-photo-dialog--fullscreen';
+      dialog.setAttribute('aria-label', '圖片放大檢視');
+      closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'itigre-photo-dialog__close';
+      closeBtn.setAttribute('aria-label', '關閉圖片檢視');
+      closeBtn.textContent = '×';
+      closeBtn.addEventListener('click', () => dialog.close());
+      stage = document.createElement('div');
+      stage.className = 'itigre-photo-dialog__stage';
+      viewer = document.createElement('img');
+      viewer.className = 'itigre-photo-dialog__img';
+      viewer.alt = '';
+      viewer.addEventListener('click', () => {
+        viewer.classList.toggle('is-zoomed');
+      });
+      stage.append(viewer);
+      caption = document.createElement('p');
+      caption.className = 'itigre-photo-dialog__caption';
+      caption.hidden = true;
+      dialog.append(closeBtn, stage, caption);
+      document.body.append(dialog);
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog || event.target === stage) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        document.body.classList.remove('itigre-photo-viewing');
+        viewer.classList.remove('is-zoomed');
+        if (activeTrigger?.isConnected) activeTrigger.focus({ preventScroll: true });
+      });
+    }
+    function openLightbox(image, trigger) {
+      ensureDialog();
+      activeTrigger = trigger || image;
+      const rawSrc = image.dataset.originalSrc || (trigger && trigger !== image && trigger.href) || image.currentSrc || image.src;
+      viewer.classList.remove('is-zoomed');
+      viewer.src = resolveFullImageSrc(rawSrc);
+      viewer.alt = image.alt || '';
+      const figCaption = image.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || '';
+      const captionText = figCaption || image.alt?.trim() || '';
+      if (captionText) {
+        caption.textContent = captionText;
+        caption.hidden = false;
+      } else {
+        caption.textContent = '';
+        caption.hidden = true;
+      }
+      stage.scrollTop = 0;
+      stage.scrollLeft = 0;
+      dialog.showModal();
+      document.body.classList.add('itigre-photo-viewing');
+      closeBtn.focus({ preventScroll: true });
+    }
+    for (const image of document.querySelectorAll('main img')) {
+      if (image.dataset.itigreMedia === 'true' || image.dataset.itigreLightbox === 'true') continue;
+      if (image.closest(lightboxExcluded)) continue;
+      if (image.matches('.icon,.emoji,[width="0"],[width="1"],[height="0"],[height="1"]')) continue;
+      const width = Number(image.getAttribute('width')) || image.naturalWidth;
+      const height = Number(image.getAttribute('height')) || image.naturalHeight;
+      if (width && height && width < 100 && height < 100) continue;
+      const link = image.closest('a');
+      if (link) {
+        let isImageLink = false;
+        try {
+          const parsed = new URL(link.href, window.location.href);
+          isImageLink = /\.(?:jpe?g|png|gif|webp|avif)$/i.test(parsed.pathname);
+        } catch {}
+        if (!isImageLink) continue;
+        image.dataset.itigreLightbox = 'true';
+        image.classList.add('itigre-zoomable');
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', event => {
+          if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            event.preventDefault();
+            openLightbox(image, link);
+          }
+        });
+        continue;
+      }
+      image.dataset.itigreLightbox = 'true';
+      image.classList.add('itigre-zoomable');
+      image.tabIndex = 0;
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-haspopup', 'dialog');
+      image.setAttribute('aria-label', image.alt ? '放大檢視圖片：' + image.alt : '放大檢視圖片');
+      image.addEventListener('click', () => openLightbox(image, image));
+      image.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openLightbox(image, image);
+        }
+      });
+    }
+  }
   function photo(figure) {
     if (figure.tagName !== 'FIGURE' || figure.closest(excluded) || figure.querySelector('figure,video,iframe')) return null;
     const images = figure.querySelectorAll('img');
@@ -171,6 +280,7 @@
       while (node && node !== end) { const next = node.nextSibling; group.append(node); node = next; }
       for (const figure of run) orient(figure);
     }
+    initLightbox();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
