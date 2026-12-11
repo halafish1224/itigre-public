@@ -70,6 +70,135 @@ body main .itigre-photo-gallery--lead > figure:first-of-type {
   }
 }
 
+/* Explicit opt-out figures remain full-width single column and never merge into 2-column galleries. */
+body main figure[data-photo-layout="off"] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin: 1.75rem 0;
+}
+body main figure[data-photo-layout="off"] img {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin: 0 auto;
+}
+
+/* Article image lightbox (<dialog class="itigre-photo-dialog">). */
+body main img.itigre-zoomable {
+  cursor: zoom-in;
+}
+body main img.itigre-zoomable:focus-visible {
+  outline: 3px solid #b45d32;
+  outline-offset: 4px;
+}
+body.itigre-photo-viewing {
+  overflow: hidden;
+}
+dialog.itigre-photo-dialog.itigre-photo-dialog--fullscreen {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100vh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f4f1ea;
+  overflow: hidden;
+}
+dialog.itigre-photo-dialog.itigre-photo-dialog--fullscreen[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.itigre-photo-dialog.itigre-photo-dialog--fullscreen::backdrop {
+  background: rgba(12, 16, 22, 0.9);
+  backdrop-filter: blur(4px);
+}
+.itigre-photo-dialog__close {
+  position: fixed;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: max(.75rem, env(safe-area-inset-right));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(18, 22, 28, 0.84);
+  color: #ffffff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.itigre-photo-dialog__close:hover {
+  background: rgba(38, 46, 56, 0.96);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.itigre-photo-dialog__close:focus-visible {
+  outline: 3px solid #f4c97a;
+  outline-offset: 3px;
+}
+.itigre-photo-dialog__stage {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  padding: clamp(3.5rem, 6vh, 4.5rem) clamp(.75rem, 3vw, 2.5rem) 1rem;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+dialog.itigre-photo-dialog.itigre-photo-dialog--fullscreen .itigre-photo-dialog__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  object-fit: contain;
+  cursor: zoom-in;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+dialog.itigre-photo-dialog.itigre-photo-dialog--fullscreen .itigre-photo-dialog__img.is-zoomed {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+.itigre-photo-dialog__caption {
+  flex: 0 0 auto;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: .5rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  color: #ece7dc;
+  font-size: .9rem;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .itigre-photo-dialog__stage {
+    padding: 3.75rem .5rem .75rem;
+  }
+}
+
 /* A fallback and its loaded photo occupy the same 16:9 window, including older
    homepage builds with a different Astro scope. Never stack them vertically. */
 body .latest span.entry-thumb {
