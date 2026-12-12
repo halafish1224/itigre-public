@@ -31,12 +31,14 @@ jobs:
           ITIGRE_READING_COUNTER_ENDPOINT: ${{ vars.ITIGRE_READING_COUNTER_ENDPOINT || 'https://count.getloli.com/record/@itigre-' }}
           ITIGRE_READING_COUNTER_D1_ENDPOINT: ${{ vars.ITIGRE_READING_COUNTER_MODE != 'legacy' && (vars.ITIGRE_READING_COUNTER_D1_ENDPOINT || 'https://itigre-reading-counter.halafish.workers.dev/v1/count') || '' }}
         run: node .github/scripts/inject-reading-counter.mjs
+      - name: Stage public files without repository metadata
+        run: node .github/scripts/prepare-pages.mjs "$RUNNER_TEMP/itigre-pages"
       - name: Upload Pages artifact
         id: pages-artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .
+          path: ${{ runner.temp }}/itigre-pages
           retention-days: 1
           include-hidden-files: true
       - name: Wait for Pages artifact metadata
