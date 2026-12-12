@@ -150,7 +150,7 @@
     }
     const search = document.querySelector('#knowledge-tree-search');
     const tree = document.querySelector('.generated-tree-list');
-    if (search && tree) {
+    if (search && tree && !tree.querySelector('[data-listing]')) {
       const entries = [...tree.querySelectorAll('li')];
       const initiallyOpen = new Map([...tree.querySelectorAll('details')].map(el => [el, el.open]));
       search.addEventListener('input', () => {
