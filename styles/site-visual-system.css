@@ -387,3 +387,43 @@ html.itigre-skin body.tigers-reading main .narrative h2 {font-size:1.5rem!import
 html.itigre-skin body.tigers-reading main .player-chapter-index .reading-rail h3 {font-size:1.125rem!important;line-height:1.6!important;}
 html.itigre-skin body.tigers-reading main .player-chapter-index .reading-rail a {display:grid!important;grid-template-columns:2ch minmax(0,1fr) auto!important;column-gap:.75rem!important;}
 html.itigre-skin body.tigers-reading main .player-chapter-index .reading-rail a span {white-space:nowrap;overflow-wrap:normal;}
+
+/* Keep data grids legible without changing layout tables or article markup. */
+.it-visual-system main table:not([role="presentation"], [role="none"]) {
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.it-visual-system main table:not([role="presentation"], [role="none"]) > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  border: 1px solid #899794;
+  border-color: color-mix(in srgb, var(--vs-cloth) 55%, var(--vs-paper));
+}
+
+/* Give three-column comparisons room for prose, even on narrow screens. */
+.it-visual-system main :is(.article-body, .body, .journal-body, .post-body, .body-text) tr:has(> :nth-child(3):last-child) {
+  --it-cell-min: 8em;
+}
+
+/* Article tables scroll independently when their columns no longer fit. */
+.it-visual-system main :is(.article-body, .body, .journal-body, .post-body, .body-text) table:not([role="presentation"], [role="none"]) {
+  display: block;
+  max-width: 100%;
+  margin-block: 1.4em;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  white-space: normal;
+}
+.it-visual-system main :is(.article-body, .body, .journal-body, .post-body, .body-text) table:not([role="presentation"], [role="none"]) > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  box-sizing: border-box;
+  min-width: var(--it-cell-min, 5.5em);
+  padding: .55em clamp(.5em, 1.5vw, .85em);
+  vertical-align: top;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.it-visual-system main :is(.article-body, .body, .journal-body, .post-body, .body-text) table:not([role="presentation"], [role="none"]) th {
+  background-color: var(--vs-wash);
+  color: var(--vs-deep);
+  text-align: start;
+  font-weight: 700;
+}
