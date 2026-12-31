@@ -108,3 +108,12 @@ html.itigre-skin body.person-story .tigers-coach-portrait figcaption{
     max-height:min(55vh,430px)!important;
   }
 }
+
+.tigers-cms-sns{margin:20px 0 8px;padding:16px 18px;border:1px solid var(--vs-line,#d1d8d6);border-left:4px solid var(--vs-deep,#17364a);border-radius:4px;background:var(--vs-wash,#edf1f2)}
+.tigers-cms-sns h3{margin:0 0 10px;font-size:18px;line-height:1.4;color:var(--vs-deep,#17364a)}
+.tigers-cms-sns ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.tigers-cms-sns li{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--vs-line,#d1d8d6);border-radius:999px;background:var(--vs-paper,#fffdf7);font-size:15px;line-height:1.5}
+.tigers-sns-platform{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--vs-deep,#17364a);color:#fffdf7;font-size:12px;font-weight:700;letter-spacing:.04em}
+.tigers-cms-sns a{font-weight:700;color:var(--vs-deep,#17364a);text-decoration:none}
+.tigers-cms-sns a:hover{text-decoration:underline}
+.tigers-sns-verified{font-size:12px;color:var(--vs-muted,#526064);margin-inline-start:2px}
