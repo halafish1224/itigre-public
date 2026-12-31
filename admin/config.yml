@@ -180,6 +180,41 @@ collections:
           - { name: source_label, label: 來源名稱, widget: string }
           - { name: source_url, label: 來源網址（HTTPS）, widget: string }
           - { name: status, label: 狀態（人工確認來源後才公開）, widget: select, default: draft, options: [{label: 草稿, value: draft}, {label: 已確認並公開, value: published}] }
+      - name: sns_links
+        label: 官方社群與相關新知連結（SNS／維基／專訪）
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{platform}} · {{label}} · {{status}}'
+        fields:
+          - name: platform
+            label: 平台或來源類型
+            widget: select
+            default: Facebook
+            options:
+              - Facebook
+              - Instagram
+              - Threads
+              - YouTube
+              - X
+              - 台灣棒球維基館
+              - 維基百科
+              - 專訪報導
+              - 官方網站
+              - 其他
+          - { name: label, label: 顯示名稱（例：官方粉專／2026專訪）, widget: string }
+          - { name: url, label: 連結網址（HTTPS）, widget: string }
+          - { name: verified_at, label: 查核日期（YYYY-MM-DD，選填）, widget: string, required: false }
+          - { name: status, label: 狀態（確認為本人或可信來源後才公開）, widget: select, default: draft, options: [{label: 草稿（待核實）, value: draft}, {label: 已確認並公開, value: published}] }
+      - name: tracking_tier
+        label: 追蹤輪巡梯隊（管理用，不顯示於前台）
+        widget: select
+        required: false
+        options:
+          - { label: 'A 級｜高關注／活躍教練（每季巡檢）', value: A }
+          - { label: 'B 級｜本土球員／偶發消息（每半年巡檢）', value: B }
+          - { label: 'C 級｜早期洋將／低變動（每年巡檢）', value: C }
+      - { name: last_checked_at, label: 最後巡檢日期（YYYY-MM-DD，管理用）, widget: string, required: false }
 
   - name: tigers_history
     label: 三商虎隊史｜影像與補充資料
