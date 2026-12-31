@@ -13,8 +13,20 @@
     cached=await response.json();
     return cached;
   }
+  async function loadTop(){
+    if(cached)return cached.groups.slice(0,48);
+    try{
+      const response=await fetch('/data/hashtag-top.json');
+      if(response.ok){
+        const summary=await response.json();
+        if(Array.isArray(summary.groups)&&summary.groups.length)return summary.groups.slice(0,48);
+      }
+    }catch{}
+    return (await load()).groups.slice(0,48);
+  }
   function link(tag){
     const a=document.createElement('a');a.href='/hashtags/?tag='+encodeURIComponent(tag.key);
+    a.dataset.tagKey=tag.key;
     a.className='tag';a.textContent='#'+tag.label;
     const count=document.createElement('small');count.textContent=String(tag.count);a.append(count);return a;
   }
@@ -39,10 +51,18 @@
       field.value=value;
     }catch(error){title.textContent='索引載入失敗';desc.textContent='請稍後再試，或返回知識索引。';list.replaceChildren();}
   }
+  cloud.addEventListener('click',e=>{
+    const anchor=e.target.closest('a.tag[data-tag-key]');
+    if(!anchor||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();
+    const key=anchor.dataset.tagKey;
+    history.pushState(null,'','/hashtags/?tag='+encodeURIComponent(key));
+    select(key);
+  });
   form.addEventListener('submit',e=>{e.preventDefault();const key=norm(field.value);if(!key)return;history.replaceState(null,'','/hashtags/?tag='+encodeURIComponent(key));select(key);});
   const initial=new URLSearchParams(location.search).get('tag');
   if(initial)select(initial);
-  else load().then(data=>{cloud.replaceChildren(...data.groups.slice(0,48).map(link));}).catch(()=>{cloud.textContent='標籤索引目前無法載入';});
+  else loadTop().then(groups=>{cloud.replaceChildren(...groups.map(link));}).catch(()=>{cloud.textContent='標籤索引目前無法載入';});
 })();
 </script><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#2e2925;font:1rem/1.8 system-ui,-apple-system,"Noto Sans TC",sans-serif}
