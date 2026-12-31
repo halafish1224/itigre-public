@@ -459,12 +459,13 @@ html.itigre-skin body.it-visual-system.tigers-editorial main.tigers-page #histor
     chart.setAttribute('aria-label','1990至1999年三商虎逐年勝率圖表');
     chart.innerHTML='<div class="editorial-season-chart-head"><strong>1990–1999 逐年勝率走勢（依下方官方戰績計算）</strong><span>虛線為五成勝率 .500 · 點選年度對應下方表格</span></div><div class="editorial-season-bars"></div>';
     const bars=chart.querySelector('.editorial-season-bars');
+    const maxWins=Math.max(...rows.map(item=>item.w));
     rows.forEach(item=>{
      const btn=document.createElement('button');
      btn.type='button';
      btn.className='editorial-season-row'+(item.pct>=.5?' is-winning':'');
      btn.setAttribute('aria-pressed','false');
-     const badge=item.year==='1990'?'<span class="editorial-season-badge">上半季冠軍</span>':(item.year==='1995'?'<span class="editorial-season-badge">隊史最多勝</span>':'');
+     const badge=item.year==='1990'?'<span class="editorial-season-badge">上半季冠軍</span>':(item.w===maxWins?'<span class="editorial-season-badge">隊史單季最多勝</span>':'');
      btn.innerHTML='<span class="editorial-season-year">'+item.year+'</span><span class="editorial-season-track"><span class="editorial-season-fill" style="width:'+(item.pct*100).toFixed(1)+'%"></span></span><span class="editorial-season-meta">'+item.w+'勝'+item.l+'敗 · '+(item.pct).toFixed(3).replace(/^0/,'')+badge+'</span>';
      btn.addEventListener('click',()=>{
       bars.querySelectorAll('.editorial-season-row').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
