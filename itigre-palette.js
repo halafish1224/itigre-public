@@ -3,17 +3,56 @@
   'use strict';
   if (window.itigreVisualSystem) return;
   const themes = ['shippo', 'seigaiha', 'ichimatsu', 'yagasuri', 'asanoha', 'tatewaku', 'shima'];
+  const clothLabels = {
+    shippo: '七寶',
+    seigaiha: '青海波',
+    ichimatsu: '市松',
+    yagasuri: '矢絣',
+    asanoha: '麻葉',
+    tatewaku: '立涌',
+    shima: '縞紋',
+  };
+  const seasonLabels = {
+    spring: '春',
+    summer: '夏',
+    autumn: '秋',
+    winter: '冬',
+    christmas: '十二月限定',
+  };
   const root = document.documentElement;
   let timer;
   function day(date = new Date()) {
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
   }
+  function seasonFor(stamp) {
+    const month = Number(String(stamp).slice(5, 7));
+    if (month === 12) return 'christmas';
+    if (month >= 3 && month <= 5) return 'spring';
+    if (month >= 6 && month <= 8) return 'summer';
+    if (month >= 9 && month <= 11) return 'autumn';
+    return 'winter';
+  }
+  function renderColophon(theme, season, stamp) {
+    const main = document.querySelector('main');
+    if (!main || main.textContent.trim().length < 40) return;
+    let note = main.querySelector(':scope > .it-cloth-colophon');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'it-cloth-colophon';
+      note.setAttribute('data-pagefind-ignore', '');
+      main.append(note);
+    }
+    const clothName = clothLabels[theme] || theme;
+    const seasonName = seasonLabels[season] || '';
+    note.textContent = `今日風呂敷：${clothName}${seasonName ? ' · ' + seasonName : ''}（${stamp}）`;
+  }
   function apply(date = new Date()) {
     const stamp = day(date);
     const index = Math.floor(Date.parse(stamp + 'T00:00:00Z') / 86400000);
     const theme = themes[((index % themes.length) + themes.length) % themes.length];
+    const season = seasonFor(stamp);
     root.classList.add('itigre-skin');
-    if (stamp.slice(5, 7) === '12') {
+    if (season === 'christmas') {
       if (!document.getElementById('itigre-december-css')) {
         const sheet = document.createElement('link');
         sheet.id = 'itigre-december-css';
@@ -22,13 +61,12 @@
         sheet.addEventListener('load', readableContrast, { once: true });
         document.head.append(sheet);
       }
-      root.dataset.season = 'christmas';
-    } else {
-      delete root.dataset.season;
     }
+    root.dataset.season = season;
     root.dataset.cloth = theme;
     root.dataset.pattern = theme;
     root.dataset.visualDay = stamp;
+    if (document.body) renderColophon(theme, season, stamp);
     if (document.readyState !== 'loading') requestAnimationFrame(readableContrast);
     // Always follow the same Taipei calendar day, even after an older manual
     // preference or with several tabs open. No switch or selector is created.
@@ -169,9 +207,10 @@
         document.querySelector('#knowledge-tree-search-status').textContent = words.length ? '找到 ' + found.toLocaleString('zh-Hant') + ' 篇文章' : '';
       });
     }
+    renderColophon(root.dataset.cloth, root.dataset.season, root.dataset.visualDay);
     readableContrast();
   }
-  window.itigreVisualSystem = { apply, day, emphasize, readableContrast };
+  window.itigreVisualSystem = { apply, day, seasonFor, emphasize, readableContrast };
   apply();
   schedule();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { apply(); schedule(); } });
