@@ -506,3 +506,310 @@ html.itigre-skin[data-season="winter"] {
 @media print {
   .it-visual-system main .it-cloth-colophon { display: none!important; }
 }
+
+/* Scoped editorial layout for Aimyon 10th Anniversary Koshien bilingual report */
+.it-visual-system main:has(.aimyon-editorial) {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3.2vw, 2.5rem);
+}
+.aimyon-editorial {
+  margin-top: 1rem;
+}
+.aimyon-hero {
+  padding: clamp(1.35rem, 3.5vw, 2.4rem);
+  border: 1px solid var(--vs-line);
+  border-top: 4px solid var(--vs-deep);
+  border-radius: 4px;
+  background: var(--vs-wash);
+  margin-bottom: 2rem;
+}
+.aimyon-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .85rem;
+}
+.aimyon-eyebrow,
+.aimyon-kicker,
+.aimyon-chapter-num {
+  display: inline-block;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  color: var(--vs-deep);
+}
+.aimyon-date {
+  display: inline-block;
+  padding: .2rem .7rem;
+  border: 1px solid var(--vs-deep);
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--vs-deep);
+  background: var(--vs-paper);
+}
+.aimyon-hero h1 {
+  margin: 0 0 .75rem;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-size: clamp(1.65rem, 3.8vw, 2.45rem);
+  line-height: 1.32;
+  letter-spacing: -.01em;
+}
+.aimyon-subtitle {
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--vs-ink);
+}
+.aimyon-subtitle-ja {
+  display: block;
+  margin-top: .25rem;
+  font-size: .9rem;
+  color: var(--vs-muted);
+}
+.aimyon-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+}
+.aimyon-cta,
+.aimyon-spotify-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .55rem 1.15rem;
+  border-radius: 999px;
+  background: var(--vs-deep)!important;
+  color: #fffdf7!important;
+  font-size: .92rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--vs-deep);
+}
+.aimyon-cta:hover,
+.aimyon-spotify-btn:hover {
+  opacity: .92;
+}
+.aimyon-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.aimyon-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: .2rem .65rem;
+  border: 1px solid var(--vs-line);
+  border-radius: 999px;
+  background: var(--vs-paper);
+  font-size: .84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.aimyon-section {
+  margin-block: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--vs-line);
+}
+.aimyon-opening {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.aimyon-chapter-head {
+  margin-bottom: 1.35rem;
+}
+.aimyon-chapter-head h2 {
+  margin: .3rem 0 .25rem;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+  line-height: 1.4;
+}
+.aimyon-chapter-ja {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--vs-muted);
+}
+.aimyon-bilingual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+.aimyon-col {
+  padding: clamp(.95rem, 2vw, 1.35rem);
+  border: 1px solid var(--vs-line);
+  border-radius: 4px;
+  background: var(--vs-paper);
+}
+.aimyon-col--ja {
+  background: color-mix(in srgb, var(--vs-wash) 55%, var(--vs-paper));
+}
+.aimyon-lang-badge {
+  display: inline-block;
+  margin-bottom: .7rem;
+  padding: .12rem .55rem;
+  border-radius: 3px;
+  background: var(--vs-wash);
+  border: 1px solid var(--vs-line);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--vs-deep);
+}
+.aimyon-col h2 {
+  margin: 0 0 .75rem;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-size: 1.18rem;
+  line-height: 1.45;
+}
+.aimyon-col p {
+  margin: 0 0 .95rem;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+.aimyon-col p:last-child {
+  margin-bottom: 0;
+}
+.aimyon-feature-stage,
+.aimyon-closing-stage {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+}
+.aimyon-photo {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 6px solid transparent;
+  border-image: var(--itigre-frame-pen-c, url('/styles/media-frame-c.svg')) 16 / 10px / 3px stretch;
+  padding: .4rem;
+  background: var(--vs-paper);
+}
+.aimyon-photo--hero,
+.aimyon-photo--closing {
+  max-width: 34rem;
+}
+.aimyon-photo a {
+  display: block;
+}
+.aimyon-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0!important;
+  border-image: none!important;
+}
+.aimyon-photo figcaption {
+  margin-top: .6rem;
+  padding-inline: .25rem;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: var(--vs-muted);
+}
+.aimyon-cap-zh {
+  display: block;
+  font-weight: 600;
+  color: var(--vs-ink);
+}
+.aimyon-cap-ja {
+  display: block;
+  font-size: .82rem;
+  color: var(--vs-muted);
+}
+.aimyon-photo-grid {
+  display: grid;
+  gap: clamp(.9rem, 2vw, 1.4rem);
+  margin-top: 1.5rem;
+  align-items: start;
+}
+.aimyon-photo-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aimyon-photo-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.aimyon-photo-grid--asymmetric {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.35fr);
+  align-items: center;
+}
+.aimyon-photo-panorama {
+  margin-top: 1.4rem;
+}
+.aimyon-note {
+  width: 100%;
+  max-width: 44rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--vs-deep);
+  border-radius: 3px;
+  background: var(--vs-wash);
+}
+.aimyon-note p {
+  margin: 0;
+  font-size: .94rem;
+  line-height: 1.75;
+}
+.aimyon-note p + p {
+  margin-top: .35rem;
+  font-size: .88rem;
+  color: var(--vs-muted);
+}
+.aimyon-spotify {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--vs-line);
+  border-radius: 4px;
+  background: var(--vs-wash);
+}
+.aimyon-spotify h2 {
+  margin: .3rem 0 .2rem;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+}
+.aimyon-spotify-ja-title {
+  margin: 0 0 1.1rem;
+  font-size: .9rem;
+  color: var(--vs-muted);
+}
+.aimyon-spotify-action {
+  margin: 1.2rem 0 0;
+}
+.aimyon-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.aimyon-quote {
+  margin: 0;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid var(--vs-line);
+  border-left: 4px solid var(--vs-deep);
+  border-radius: 4px;
+  background: var(--vs-wash);
+}
+.aimyon-quote p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--vs-ink);
+}
+.aimyon-quote-ja {
+  margin-top: .55rem!important;
+  font-size: .9rem!important;
+  color: var(--vs-muted)!important;
+}
+@media (max-width: 820px) {
+  .aimyon-bilingual,
+  .aimyon-photo-grid--two,
+  .aimyon-photo-grid--three,
+  .aimyon-photo-grid--asymmetric,
+  .aimyon-quote-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
