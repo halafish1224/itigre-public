@@ -427,3 +427,82 @@ html.itigre-skin body.tigers-reading main .player-chapter-index .reading-rail a 
   text-align: start;
   font-weight: 700;
 }
+
+/* Furoshiki craft refinement: four-season paper tone, woven linen texture,
+   layered paper elevation on cloth, and understated non-interactive colophon. */
+html.itigre-skin[data-season="spring"] {
+  --vs-paper: #fffdf8;
+  --vs-ink: #273332;
+  --vs-muted: #525f5b;
+  --vs-wash: #f2f4ef;
+  --vs-line: #d4dcd3;
+  --vs-season-glow: rgba(255, 240, 232, 0.11);
+}
+html.itigre-skin[data-season="summer"] {
+  --vs-paper: #fdfefe;
+  --vs-ink: #22323a;
+  --vs-muted: #4b5e66;
+  --vs-wash: #ebf2f4;
+  --vs-line: #cbd9de;
+  --vs-season-glow: rgba(226, 246, 255, 0.11);
+}
+html.itigre-skin[data-season="autumn"] {
+  --vs-paper: #fffaf3;
+  --vs-ink: #302c28;
+  --vs-muted: #61574e;
+  --vs-wash: #f3ece1;
+  --vs-line: #dcd0bf;
+  --vs-season-glow: rgba(255, 232, 198, 0.12);
+}
+html.itigre-skin[data-season="winter"] {
+  --vs-paper: #fcfbf7;
+  --vs-ink: #252f36;
+  --vs-muted: #505d65;
+  --vs-wash: #edf0f2;
+  --vs-line: #cfd7dc;
+  --vs-season-glow: rgba(235, 242, 250, 0.09);
+}
+
+@media screen {
+  html.itigre-skin body.it-visual-system {
+    background-image:
+      radial-gradient(ellipse 110% 60% at 50% 0%, var(--vs-season-glow, rgba(255, 250, 240, 0.08)), transparent 58%, rgba(10, 16, 22, 0.22) 100%),
+      repeating-linear-gradient(90deg, transparent 0 5px, rgba(255, 248, 236, 0.032) 5px 6px),
+      repeating-linear-gradient(0deg, transparent 0 4px, rgba(16, 22, 26, 0.042) 4px 5px),
+      var(--pattern)!important;
+    background-size: 100% 100%, auto, auto, var(--pattern-size)!important;
+  }
+  html.itigre-skin body.it-visual-system > main {
+    border: 1px solid rgba(255, 250, 240, 0.42);
+    box-shadow:
+      0 1px 0 rgba(255, 253, 247, 0.6) inset,
+      0 14px 36px rgba(12, 22, 30, 0.24),
+      0 2px 6px rgba(12, 22, 30, 0.12);
+    border-radius: 3px;
+  }
+}
+
+@media (max-width: 600px) {
+  html.itigre-skin body.it-visual-system {
+    padding: .35rem .3rem .65rem;
+  }
+  html.itigre-skin body.it-visual-system > main {
+    box-shadow: 0 4px 16px rgba(12, 22, 30, 0.18);
+    border-radius: 2px;
+  }
+}
+
+.it-visual-system main .it-cloth-colophon {
+  margin: 2.25rem 0 0;
+  padding: .85rem 0 .25rem;
+  border-top: 1px dotted var(--vs-line);
+  font-size: .78rem;
+  line-height: 1.6;
+  letter-spacing: .06em;
+  color: var(--vs-muted)!important;
+  text-align: end;
+}
+
+@media print {
+  .it-visual-system main .it-cloth-colophon { display: none!important; }
+}
